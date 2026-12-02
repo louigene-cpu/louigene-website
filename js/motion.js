@@ -89,7 +89,7 @@
       }
 
       // 2. Imagery drifts against the text: photos glide -8% -> 8% inside their frames
-      gsap.utils.toArray(".about__img img, .gallery__item img").forEach((img) => {
+      gsap.utils.toArray(".bio__photo img, .gallery__item img").forEach((img) => {
         gsap.set(img, { scale: 1.18 }); // overscan so the drift never shows an edge
         gsap.fromTo(img, { yPercent: -8 }, {
           yPercent: 8,
@@ -98,7 +98,36 @@
         });
       });
 
-      // 3. Section headings rise out of an overflow mask as they enter the lower 80%
+      // 3. Index rows: hairline draws left-to-right, title rises from its mask, metadata follows
+      gsap.utils.toArray(".player, .release").forEach((row) => {
+        const rule = row.querySelector(":scope > .release__rule");
+        const title = row.querySelector(".line-mask__inner");
+        const bits = row.querySelectorAll(".release__num, .release__meta, .release__actions, .player__label, .player__title, iframe");
+        const tl = gsap.timeline({ scrollTrigger: { trigger: row, start: "top 88%", once: true } });
+        if (rule) tl.from(rule, { scaleX: 0, duration: 1.2, ease: "expo.inOut" }, 0);
+        if (title) tl.from(title, { yPercent: 110, duration: 1.1, ease: "expo.out" }, 0.15);
+        if (bits.length) tl.from(bits, { opacity: 0, y: 14, duration: 0.8, stagger: 0.05, ease: "power3.out" }, 0.3);
+      });
+
+      // 4. Bio blocks: quote wipes up, photo opens from below, body copy and links settle in
+      const quote = document.querySelector(".bio__quote");
+      if (quote) gsap.from(quote, {
+        clipPath: "inset(0% 0% 100% 0%)", y: 40, duration: 1.4, ease: "expo.out",
+        scrollTrigger: { trigger: quote, start: "top 80%", once: true },
+      });
+      const photo = document.querySelector(".bio__photo");
+      if (photo) gsap.from(photo, {
+        clipPath: "inset(100% 0% 0% 0%)", duration: 1.5, ease: "expo.inOut",
+        scrollTrigger: { trigger: photo, start: "top 85%", once: true },
+      });
+      gsap.utils.toArray(".bio__body, .bio__links").forEach((block) => {
+        gsap.from(block.children, {
+          opacity: 0, y: 24, duration: 0.9, stagger: 0.07, ease: "power3.out",
+          scrollTrigger: { trigger: block, start: "top 82%", once: true },
+        });
+      });
+
+      // 5. Section headings rise out of an overflow mask as they enter the lower 80%
       headings.forEach((h) => {
         gsap.from(h.querySelector(".line-mask__inner"), {
           yPercent: 110,
@@ -152,9 +181,8 @@
   // Labels appear only over cards and photos; links and buttons keep the plain dot so their own text stays readable
   function cursorLabelFor(el) {
     if (el.closest("a, button:not(.gallery__item)")) return "";
-    if (el.closest(".gallery__item, .about__img")) return "VIEW";
-    if (el.closest(".track--featured")) return "LISTEN";
-    if (el.closest(".track")) return "PLAY";
+    if (el.closest(".gallery__item, .bio__photo")) return "VIEW";
+    if (el.closest(".release[data-apple]")) return "PLAY";
     return "";
   }
 
@@ -163,8 +191,8 @@
     const on = (el, type, fn, opts) => { el.addEventListener(type, fn, opts); listeners.push(() => el.removeEventListener(type, fn, opts)); };
     const added = [];
 
-    /* 1. Release cards and the cover: 3D tilt (max 5deg) + pointer-following sheen */
-    gsap.utils.toArray(".track, .about__img").forEach((card) => {
+    /* 1. Bio photo: 3D tilt (max 5deg) + pointer-following sheen */
+    gsap.utils.toArray(".bio__photo").forEach((card) => {
       const wrap = document.createElement("span");
       wrap.className = "tilt-sheen-wrap";
       const sheen = document.createElement("span");
@@ -215,7 +243,50 @@
       on(el, "pointerleave", () => { mx(0); my(0); });
     });
 
-    /* 3. Follower dot -> labeled pill */
+    /* 3. Releases index: cover art floats beside the pointer and opens with a clip-path */
+    let refreshFloat = () => {};
+    const list = document.getElementById("releases");
+    if (list) {
+      const float = document.createElement("div");
+      float.className = "release-float";
+      float.setAttribute("aria-hidden", "true");
+      float.innerHTML = '<img alt="" width="600" height="600" decoding="async">';
+      document.body.appendChild(float);
+      added.push(float);
+      const art = float.querySelector("img");
+      gsap.set(float, { xPercent: -50, yPercent: -50 });
+      const fx = gsap.quickTo(float, "x", { duration: 0.6, ease: "power3" });
+      const fy = gsap.quickTo(float, "y", { duration: 0.6, ease: "power3" });
+      const fr = gsap.quickTo(float, "rotation", { duration: 0.8, ease: "power3" });
+      let warmed = false, placed = false, lastX = 0;
+      on(list, "pointerenter", () => {
+        if (warmed) return;
+        list.querySelectorAll(".release[data-cover]").forEach((r) => { new Image().src = r.dataset.cover; });
+        warmed = true;
+      });
+      on(list, "pointermove", (e) => {
+        const row = e.target.closest(".release");
+        const cover = row && row.dataset.cover;
+        if (!cover) { float.classList.remove("is-on"); return; }
+        if (art.getAttribute("src") !== cover) art.src = cover;
+        if (!placed) { gsap.set(float, { x: e.clientX, y: e.clientY }); placed = true; }
+        fx(e.clientX + 40); fy(e.clientY);
+        fr(gsap.utils.clamp(-8, 8, (e.clientX - lastX) * 0.6));
+        lastX = e.clientX;
+        float.classList.add("is-on");
+      }, { passive: true });
+      on(list, "pointerleave", () => { float.classList.remove("is-on"); placed = false; fr(0); });
+      // Scrolling moves rows under a still pointer: follow whatever row is there now
+      refreshFloat = (el) => {
+        const row = el && el.closest("#releases .release");
+        const cover = row && row.dataset.cover;
+        if (!cover) { float.classList.remove("is-on"); placed = false; return; }
+        if (art.getAttribute("src") !== cover) art.src = cover;
+        if (placed) float.classList.add("is-on");
+      };
+    }
+
+    /* 4. Follower dot -> labeled pill */
     const cursor = document.createElement("div");
     cursor.className = "cursor is-hidden";
     cursor.setAttribute("aria-hidden", "true");
@@ -225,17 +296,32 @@
     const label = cursor.querySelector(".cursor__label");
     const cx = gsap.quickTo(cursor, "x", { duration: 0.35, ease: "power3" });
     const cy = gsap.quickTo(cursor, "y", { duration: 0.35, ease: "power3" });
-    let placed = false;
+    let placed = false, px = -1, py = -1, scrollQueued = false;
+    const setLabel = (el) => {
+      const text = el ? cursorLabelFor(el) : "";
+      if (text) label.textContent = text;
+      cursor.classList.toggle("is-label", !!text);
+    };
 
     on(window, "pointermove", (e) => {
       if (e.pointerType !== "mouse") return;
+      px = e.clientX; py = e.clientY;
       if (e.target.tagName === "IFRAME") { cursor.classList.add("is-hidden"); return; } // players show their own cursor
       if (!placed) { gsap.set(cursor, { x: e.clientX, y: e.clientY }); placed = true; }
       cx(e.clientX); cy(e.clientY);
-      const text = cursorLabelFor(e.target);
-      if (text) label.textContent = text;
-      cursor.classList.toggle("is-label", !!text);
+      setLabel(e.target);
       cursor.classList.remove("is-hidden");
+    }, { passive: true });
+    // Content scrolls under a resting pointer: re-read what's beneath it once per frame
+    on(window, "scroll", () => {
+      if (scrollQueued || px < 0) return;
+      scrollQueued = true;
+      requestAnimationFrame(() => {
+        scrollQueued = false;
+        const el = document.elementFromPoint(px, py);
+        setLabel(el);
+        refreshFloat(el);
+      });
     }, { passive: true });
     on(document.documentElement, "mouseleave", () => cursor.classList.add("is-hidden"));
     document.querySelectorAll("iframe").forEach((f) => on(f, "mouseenter", () => cursor.classList.add("is-hidden")));

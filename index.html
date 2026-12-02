@@ -81,11 +81,12 @@
   </section>
 
   <!-- ================= MUSIC ================= -->
+  <!-- Selected Releases Index. New release: add a row at the top with data-apple, data-spotify, data-title, data-cover -->
   <section class="section" id="music">
     <div class="section__head music__head">
       <div>
-        <p class="eyebrow">The Catalog</p>
-        <h2 class="section__title">Singles</h2>
+        <p class="eyebrow">Selected Releases</p>
+        <h2 class="section__title">Index</h2>
         <p class="section__sub">Press play right here &mdash; on whichever app you use.</p>
       </div>
       <div class="platform-switch" role="radiogroup" aria-label="Choose your streaming app">
@@ -94,84 +95,141 @@
       </div>
     </div>
 
-    <!-- Featured: latest release -->
-    <div class="track track--featured" data-apple="album/tennessee-whiskey-cover/6815294623?i=6815294628" data-spotify="0B4vV4inLMfKKDueTuGIcU">
-      <span class="track__badge">New single</span>
-      <iframe title="Tennessee Whiskey (Cover)" allow="autoplay *; clipboard-write; encrypted-media *; fullscreen; picture-in-picture" frameborder="0" height="175" loading="lazy"
-        style="width:100%;overflow:hidden;border-radius:14px;"
+    <!-- One shared player: every row's Play loads into it (8 embeds became 1) -->
+    <div class="player" id="player">
+      <span class="release__rule" aria-hidden="true"></span>
+      <p class="player__label">Now playing</p>
+      <p class="player__title" id="player-title" aria-live="polite">Tennessee Whiskey (Cover)</p>
+      <iframe title="Music player" allow="autoplay *; clipboard-write; encrypted-media *; fullscreen; picture-in-picture" frameborder="0" height="175" loading="lazy"
+        style="width:100%;overflow:hidden;"
         src="https://embed.music.apple.com/us/album/tennessee-whiskey-cover/6815294623?i=6815294628&theme=dark"></iframe>
-      <div class="stream-row">
-        <a class="stream-btn stream-btn--apple" href="https://music.apple.com/us/album/tennessee-whiskey-cover/6815294623?i=6815294628" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.2 3.2 8.9 4.9c-.5.1-.8.5-.8 1v9.4a3 3 0 1 0 1.5 2.6V8.3l6.9-1.4v6.2a3 3 0 1 0 1.5 2.6V4.2c0-.7-.6-1.2-1.3-1z"/></svg><span>Listen on Apple Music</span></a>
-        <a class="stream-btn stream-btn--spotify" href="https://open.spotify.com/track/0B4vV4inLMfKKDueTuGIcU" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.59 14.44a.62.62 0 0 1-.86.21c-2.35-1.44-5.3-1.76-8.79-.96a.62.62 0 1 1-.28-1.22c3.82-.87 7.1-.5 9.72 1.1.3.18.4.57.21.87zm1.22-2.72a.78.78 0 0 1-1.07.26c-2.69-1.65-6.79-2.13-9.97-1.17a.78.78 0 1 1-.45-1.5c3.63-1.1 8.15-.56 11.24 1.34.37.23.49.71.25 1.07zm.11-2.84C14.8 8.96 9.34 8.78 6.26 9.71a.94.94 0 1 1-.54-1.8c3.54-1.07 9.57-.86 13.34 1.38a.94.94 0 0 1-.96 1.61z"/></svg><span>Listen on Spotify</span></a>
-      </div>
     </div>
 
-    <div class="tracks">
-      <!-- i remember who you'll be -->
-      <div class="track" data-apple="album/i-remember-who-youll-be/6782521130?i=6782521132" data-spotify="45iGsAY9OETTozGizq0U7e">
-        <iframe title="i remember who you'll be" allow="autoplay *; clipboard-write; encrypted-media *; fullscreen; picture-in-picture" frameborder="0" height="175" loading="lazy"
-          style="width:100%;overflow:hidden;border-radius:14px;"
-          src="https://embed.music.apple.com/us/album/i-remember-who-youll-be/6782521130?i=6782521132&theme=dark"></iframe>
-      </div>
-      <!-- Hello -->
-      <div class="track" data-apple="album/hello/1892582922?i=1892582923" data-spotify="3P4hmMUhYCH0c27Ikul8NU">
-        <iframe title="Hello" allow="autoplay *; clipboard-write; encrypted-media *; fullscreen; picture-in-picture" frameborder="0" height="175" loading="lazy"
-          style="width:100%;overflow:hidden;border-radius:14px;"
-          src="https://embed.music.apple.com/us/album/hello/1892582922?i=1892582923&theme=dark"></iframe>
-      </div>
-      <!-- Knew Me -->
-      <div class="track" data-apple="song/knew-me/1839347296" data-spotify="5vLsctFb7YcMdWLn2w1AEw">
-        <iframe title="Knew Me" allow="autoplay *; clipboard-write; encrypted-media *; fullscreen; picture-in-picture" frameborder="0" height="175" loading="lazy"
-          style="width:100%;overflow:hidden;border-radius:14px;"
-          src="https://embed.music.apple.com/us/song/knew-me/1839347296?theme=dark"></iframe>
-      </div>
-      <!-- Golden -->
-      <div class="track" data-apple="song/golden/1826760923" data-spotify="1icJ9lVrKdovPYy7jFOmDX">
-        <iframe title="Golden" allow="autoplay *; clipboard-write; encrypted-media *; fullscreen; picture-in-picture" frameborder="0" height="175" loading="lazy"
-          style="width:100%;overflow:hidden;border-radius:14px;"
-          src="https://embed.music.apple.com/us/song/golden/1826760923?theme=dark"></iframe>
-      </div>
-      <!-- Build My Life (feat. louigene.) -->
-      <div class="track" data-apple="album/build-my-life-feat-louigene/1817637064?i=1817637258" data-spotify="2I0Mbn42ApIhebSxkyBXAL">
-        <iframe title="Build My Life (feat. louigene.)" allow="autoplay *; clipboard-write; encrypted-media *; fullscreen; picture-in-picture" frameborder="0" height="175" loading="lazy"
-          style="width:100%;overflow:hidden;border-radius:14px;"
-          src="https://embed.music.apple.com/us/album/build-my-life-feat-louigene/1817637064?i=1817637258&theme=dark"></iframe>
-      </div>
-      <!-- Heaven -->
-      <div class="track" data-apple="song/heaven/1792817733" data-spotify="0Mi3baqm8LUEVe8MZFd0SU">
-        <iframe title="Heaven" allow="autoplay *; clipboard-write; encrypted-media *; fullscreen; picture-in-picture" frameborder="0" height="175" loading="lazy"
-          style="width:100%;overflow:hidden;border-radius:14px;"
-          src="https://embed.music.apple.com/us/song/heaven/1792817733?theme=dark"></iframe>
-      </div>
-      <!-- little bit difficult -->
-      <div class="track" data-apple="song/little-bit-difficult-radio-edit/1773989165" data-spotify="6yYcrj6wSaaYSrfbc8juVW">
-        <iframe title="little bit difficult" allow="autoplay *; clipboard-write; encrypted-media *; fullscreen; picture-in-picture" frameborder="0" height="175" loading="lazy"
-          style="width:100%;overflow:hidden;border-radius:14px;"
-          src="https://embed.music.apple.com/us/song/little-bit-difficult-radio-edit/1773989165?theme=dark"></iframe>
-      </div>
-    </div>
+    <ol class="releases" id="releases" aria-label="Selected releases">
+      <li class="release release--upcoming">
+        <span class="release__rule" aria-hidden="true"></span>
+        <span class="release__num">00</span>
+        <h3 class="release__title"><span class="line-mask"><span class="line-mask__inner">Next single</span></span></h3>
+        <p class="release__meta">In the studio</p>
+        <div class="release__actions"><a class="release__stream" href="#signup">Hear it first &rarr;</a></div>
+      </li>
+      <li class="release" data-apple="album/tennessee-whiskey-cover/6815294623?i=6815294628" data-spotify="0B4vV4inLMfKKDueTuGIcU" data-title="Tennessee Whiskey (Cover)" data-cover="https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/0a/14/d5/0a14d5ed-5fb3-83bc-e39c-fd084db7c829/7333595866243.jpg/600x600bb.jpg">
+        <span class="release__rule" aria-hidden="true"></span>
+        <span class="release__num">01</span>
+        <h3 class="release__title"><span class="line-mask"><span class="line-mask__inner">Tennessee Whiskey <em>(Cover)</em></span></span></h3>
+        <p class="release__meta">Contemporary Blues &middot; 2026</p>
+        <div class="release__actions">
+          <button class="release__play" type="button" aria-pressed="false" aria-label="Play Tennessee Whiskey (Cover) on this page">Play</button>
+          <a class="release__stream" href="https://music.apple.com/us/album/tennessee-whiskey-cover/6815294623?i=6815294628" target="_blank" rel="noopener" aria-label="Stream Tennessee Whiskey (Cover) (opens in a new tab)">Stream &nearr;</a>
+        </div>
+        <img class="release__cover" src="https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/0a/14/d5/0a14d5ed-5fb3-83bc-e39c-fd084db7c829/7333595866243.jpg/600x600bb.jpg" alt="" width="600" height="600" loading="lazy" decoding="async" />
+      </li>
+      <li class="release" data-apple="album/i-remember-who-youll-be/6782521130?i=6782521132" data-spotify="45iGsAY9OETTozGizq0U7e" data-title="i remember who you&rsquo;ll be" data-cover="https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/4b/e3/42/4be34224-0bc7-a999-0876-9e3a8819753a/7333583940306.jpg/600x600bb.jpg">
+        <span class="release__rule" aria-hidden="true"></span>
+        <span class="release__num">02</span>
+        <h3 class="release__title"><span class="line-mask"><span class="line-mask__inner">i remember who you&rsquo;ll be</span></span></h3>
+        <p class="release__meta">Alternative &middot; 2026</p>
+        <div class="release__actions">
+          <button class="release__play" type="button" aria-pressed="false" aria-label="Play i remember who you&rsquo;ll be on this page">Play</button>
+          <a class="release__stream" href="https://music.apple.com/us/album/i-remember-who-youll-be/6782521130?i=6782521132" target="_blank" rel="noopener" aria-label="Stream i remember who you&rsquo;ll be (opens in a new tab)">Stream &nearr;</a>
+        </div>
+        <img class="release__cover" src="https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/4b/e3/42/4be34224-0bc7-a999-0876-9e3a8819753a/7333583940306.jpg/600x600bb.jpg" alt="" width="600" height="600" loading="lazy" decoding="async" />
+      </li>
+      <li class="release" data-apple="album/hello/1892582922?i=1892582923" data-spotify="3P4hmMUhYCH0c27Ikul8NU" data-title="Hello" data-cover="https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/6b/e1/25/6be12541-0015-7db2-a728-debf138133e5/7300349676601.jpg/600x600bb.jpg">
+        <span class="release__rule" aria-hidden="true"></span>
+        <span class="release__num">03</span>
+        <h3 class="release__title"><span class="line-mask"><span class="line-mask__inner">Hello</span></span></h3>
+        <p class="release__meta">Alternative &middot; 2026</p>
+        <div class="release__actions">
+          <button class="release__play" type="button" aria-pressed="false" aria-label="Play Hello on this page">Play</button>
+          <a class="release__stream" href="https://music.apple.com/us/album/hello/1892582922?i=1892582923" target="_blank" rel="noopener" aria-label="Stream Hello (opens in a new tab)">Stream &nearr;</a>
+        </div>
+        <img class="release__cover" src="https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/6b/e1/25/6be12541-0015-7db2-a728-debf138133e5/7300349676601.jpg/600x600bb.jpg" alt="" width="600" height="600" loading="lazy" decoding="async" />
+      </li>
+      <li class="release" data-apple="song/knew-me/1839347296" data-spotify="5vLsctFb7YcMdWLn2w1AEw" data-title="Knew Me" data-cover="https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/86/e9/66/86e96636-5a54-f649-4f0b-d42a47827839/7300346069222.jpg/600x600bb.jpg">
+        <span class="release__rule" aria-hidden="true"></span>
+        <span class="release__num">04</span>
+        <h3 class="release__title"><span class="line-mask"><span class="line-mask__inner">Knew Me</span></span></h3>
+        <p class="release__meta">Funk &middot; 2025</p>
+        <div class="release__actions">
+          <button class="release__play" type="button" aria-pressed="false" aria-label="Play Knew Me on this page">Play</button>
+          <a class="release__stream" href="https://music.apple.com/us/song/knew-me/1839347296" target="_blank" rel="noopener" aria-label="Stream Knew Me (opens in a new tab)">Stream &nearr;</a>
+        </div>
+        <img class="release__cover" src="https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/86/e9/66/86e96636-5a54-f649-4f0b-d42a47827839/7300346069222.jpg/600x600bb.jpg" alt="" width="600" height="600" loading="lazy" decoding="async" />
+      </li>
+      <li class="release" data-apple="song/golden/1826760923" data-spotify="1icJ9lVrKdovPYy7jFOmDX" data-title="Golden" data-cover="https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/b9/5b/15/b95b15e3-34c3-2cdb-1880-fe923f90cb59/7300345342197.jpg/600x600bb.jpg">
+        <span class="release__rule" aria-hidden="true"></span>
+        <span class="release__num">05</span>
+        <h3 class="release__title"><span class="line-mask"><span class="line-mask__inner">Golden</span></span></h3>
+        <p class="release__meta">Alternative &middot; 2025</p>
+        <div class="release__actions">
+          <button class="release__play" type="button" aria-pressed="false" aria-label="Play Golden on this page">Play</button>
+          <a class="release__stream" href="https://music.apple.com/us/song/golden/1826760923" target="_blank" rel="noopener" aria-label="Stream Golden (opens in a new tab)">Stream &nearr;</a>
+        </div>
+        <img class="release__cover" src="https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/b9/5b/15/b95b15e3-34c3-2cdb-1880-fe923f90cb59/7300345342197.jpg/600x600bb.jpg" alt="" width="600" height="600" loading="lazy" decoding="async" />
+      </li>
+      <li class="release" data-apple="album/build-my-life-feat-louigene/1817637064?i=1817637258" data-spotify="2I0Mbn42ApIhebSxkyBXAL" data-title="Build My Life (feat. louigene.)" data-cover="https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/67/75/4a/67754ab0-17b4-74b1-f7a2-fabd63e963e3/artwork.jpg/600x600bb.jpg">
+        <span class="release__rule" aria-hidden="true"></span>
+        <span class="release__num">06</span>
+        <h3 class="release__title"><span class="line-mask"><span class="line-mask__inner">Build My Life <em>(feat. louigene.)</em></span></span></h3>
+        <p class="release__meta">Christian &middot; Chemdrumz &middot; 2025</p>
+        <div class="release__actions">
+          <button class="release__play" type="button" aria-pressed="false" aria-label="Play Build My Life (feat. louigene.) on this page">Play</button>
+          <a class="release__stream" href="https://music.apple.com/us/album/build-my-life-feat-louigene/1817637064?i=1817637258" target="_blank" rel="noopener" aria-label="Stream Build My Life (feat. louigene.) (opens in a new tab)">Stream &nearr;</a>
+        </div>
+        <img class="release__cover" src="https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/67/75/4a/67754ab0-17b4-74b1-f7a2-fabd63e963e3/artwork.jpg/600x600bb.jpg" alt="" width="600" height="600" loading="lazy" decoding="async" />
+      </li>
+      <li class="release" data-apple="song/heaven/1792817733" data-spotify="0Mi3baqm8LUEVe8MZFd0SU" data-title="Heaven" data-cover="https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/a5/04/1c/a5041cb2-cc6e-a224-f20f-e9eca47d9d5d/7300343517603.jpg/600x600bb.jpg">
+        <span class="release__rule" aria-hidden="true"></span>
+        <span class="release__num">07</span>
+        <h3 class="release__title"><span class="line-mask"><span class="line-mask__inner">Heaven</span></span></h3>
+        <p class="release__meta">Alternative &middot; 2025</p>
+        <div class="release__actions">
+          <button class="release__play" type="button" aria-pressed="false" aria-label="Play Heaven on this page">Play</button>
+          <a class="release__stream" href="https://music.apple.com/us/song/heaven/1792817733" target="_blank" rel="noopener" aria-label="Stream Heaven (opens in a new tab)">Stream &nearr;</a>
+        </div>
+        <img class="release__cover" src="https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/a5/04/1c/a5041cb2-cc6e-a224-f20f-e9eca47d9d5d/7300343517603.jpg/600x600bb.jpg" alt="" width="600" height="600" loading="lazy" decoding="async" />
+      </li>
+      <li class="release" data-apple="song/little-bit-difficult-radio-edit/1773989165" data-spotify="6yYcrj6wSaaYSrfbc8juVW" data-title="little bit difficult" data-cover="https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/e8/b7/03/e8b703b8-fc7d-19a0-7c67-0ee1df5c0cfb/7300342546956.jpg/600x600bb.jpg">
+        <span class="release__rule" aria-hidden="true"></span>
+        <span class="release__num">08</span>
+        <h3 class="release__title"><span class="line-mask"><span class="line-mask__inner">little bit difficult</span></span></h3>
+        <p class="release__meta">Singer/Songwriter &middot; 2024</p>
+        <div class="release__actions">
+          <button class="release__play" type="button" aria-pressed="false" aria-label="Play little bit difficult on this page">Play</button>
+          <a class="release__stream" href="https://music.apple.com/us/song/little-bit-difficult-radio-edit/1773989165" target="_blank" rel="noopener" aria-label="Stream little bit difficult (opens in a new tab)">Stream &nearr;</a>
+        </div>
+        <img class="release__cover" src="https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/e8/b7/03/e8b703b8-fc7d-19a0-7c67-0ee1df5c0cfb/7300342546956.jpg/600x600bb.jpg" alt="" width="600" height="600" loading="lazy" decoding="async" />
+      </li>
+    </ol>
 
     <div class="platform-row">
-      <a class="platform-btn" href="https://music.apple.com/us/artist/louigene/1773989164" target="_blank" rel="noopener">Full catalog on Apple Music →</a>
-      <a class="platform-btn" data-link="spotify" href="#" target="_blank" rel="noopener" hidden>Full catalog on Spotify →</a>
+      <a class="platform-btn" href="https://music.apple.com/us/artist/louigene/1773989164" target="_blank" rel="noopener">Full catalog on Apple Music &rarr;</a>
+      <a class="platform-btn" data-link="spotify" href="#" target="_blank" rel="noopener" hidden>Full catalog on Spotify &rarr;</a>
     </div>
   </section>
 
   <!-- ================= ABOUT ================= -->
+  <!-- Asymmetric split: pull-quote cols 1-7, tight body copy + links cols 9-12 -->
   <section class="section section--about" id="about">
-    <div class="about">
-      <div class="about__img">
-        <img src="assets/louigene-cover.png" alt="louigene." width="400" height="400" />
-      </div>
-      <div class="about__text">
-        <p class="eyebrow">About</p>
-        <h2 class="section__title">The story so far</h2>
+    <div class="bio">
+      <p class="eyebrow bio__tag">About</p>
+      <blockquote class="bio__quote">
+        <p>Songs that mend something quieter &mdash; the parts of the heart no scan can find.</p>
+      </blockquote>
+      <figure class="bio__photo">
+        <img src="assets/louigene-cover.png" alt="louigene. in a dark double-breasted suit beside a red convertible and yellow roses" width="400" height="400" loading="lazy" />
+      </figure>
+      <div class="bio__body">
+        <h2 class="bio__heading">The story so far</h2>
         <p>louigene. is a singer-songwriter and a physician. By day he practices physical medicine and rehabilitation, helping people rebuild their bodies after injury and illness. By night he writes songs that mend something quieter — the parts of the heart no scan can find. To him, it's the same work: restoration.</p>
         <p>His music is love with its guard down. Songs like "Heaven," "Golden," and "i remember who you'll be" are built on raw notes and open hearts, melodies left partly unwritten so you can hear yourself in the spaces between. He says the things most of us swallow — not to make a show of being vulnerable, but to prove you can feel it all and still stand.</p>
         <p>And it lands in real rooms, not just headphones. louigene. has taken the stage for the Lexington Legends, aboard the USS Intrepid in New York Harbor, and at MetLife Stadium — proof that quiet, honest music can fill the biggest rooms there are.</p>
         <p>He's living proof you don't have to choose which version of yourself to become. Doctor and artist, science and feeling — he keeps them both. And if his songs leave you with one thing, let it be this: whatever you're carrying, you're allowed to set it down here.</p>
-        <p class="about__signature">— louigene.</p>
+        <p class="bio__signature">&mdash; louigene.</p>
       </div>
+      <!-- Streaming + social links are injected from CONFIG in js/main.js -->
+      <ul class="bio__links" id="bio-links" aria-label="Listen and follow"></ul>
     </div>
   </section>
 

@@ -47,7 +47,7 @@ Brand constants:
   - Check that CSS braces are balanced.
   - Confirm no console errors at desktop and mobile widths.
 - **New release checklist:**
-  - Add the song to the Music players, with `data-apple` (album path) and `data-spotify` (track ID).
+  - Add a row at the top of `#releases` (`li.release`) with `data-apple` (album path), `data-spotify` (track ID), `data-title`, `data-cover`, plus its number, title, and genre/year meta. Renumber the rows below it.
   - Update the hero "New:" line.
   - Add the title to the kinetic strip: the single `.marquee__group` in `index.html`. JS clones it for the seamless loop, so never add a second group by hand.
 - Never expose the owner's personal email on the site.
@@ -60,8 +60,8 @@ Brand constants:
 | — | Global chrome | `.skip-link`, `#scroll-progress`, `#preloader` | Skip link, top progress bar, logo preloader |
 | 1 | Nav | `header.nav#top` | Fixed bar, `mix-blend-mode: difference`: wordmark, location/status, Work / About / Listen |
 | 2 | Hero | `section.hero#main` | 100svh 12-col grid: wordmark across cols 1–8 (bottom), portrait frame in cols 9–12, tagline, CTAs, "New:" release line; entrance in `js/motion.js` |
-| 3 | Music | `section#music` | Apple Music / Spotify switch, featured single, grid of 7 singles (embeds) |
-| 4 | About | `section.section--about#about` | Bio and photo |
+| 3 | Music | `section#music` | Apple Music / Spotify switch, one shared player (`#player`), Selected Releases Index (`ol#releases`: hairline rows, floating cover on hover) |
+| 4 | About | `section.section--about#about` | Asymmetric bio: pull-quote cols 1–7 + photo, body copy and `#bio-links` (from `CONFIG`) in cols 9–12 |
 | 5 | Kinetic strip | `section.marquee` | Endless type loop (louigene. / titles / R&B / neo-soul); speed and direction follow scroll velocity (decorative, `aria-hidden`) |
 | 6 | Gallery | `section.section--gallery#gallery` | 11 photos plus lightbox |
 | 7 | FAQ | `section.section--faq#faq` | Expandable `<details>` Q&A |

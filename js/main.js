@@ -58,6 +58,17 @@ function buildSocials() {
     a.innerHTML = `${ICONS[s.key] || ""}<span class="social__meta">${s.label}<small>${s.sub}</small></span>`;
     wrap.appendChild(a);
   });
+
+  // Compact text list beside the bio
+  const list = document.getElementById("bio-links");
+  if (!list) return;
+  SOCIAL_ORDER.forEach((s) => {
+    const url = CONFIG[s.url || s.key];
+    if (!url) return;
+    const li = document.createElement("li");
+    li.innerHTML = `<a href="${url}" target="_blank" rel="noopener"><span>${s.label}</span><small>${s.sub}</small><i aria-hidden="true">&nearr;</i></a>`;
+    list.appendChild(li);
+  });
 }
 
 /* ----- Spotify player + catalog link ----- */
@@ -102,7 +113,7 @@ function buildQR() {
 /* ----- Scroll reveal ----- */
 function buildReveals() {
   const targets = document.querySelectorAll(
-    ".hero__text > *, .section__head, .track, .track--featured, .about__img, .about__text, .gallery__item, .signup-inner, .connect > *"
+    ".section__head, .gallery__item, .signup-inner, .connect > *"
   );
   if (!("IntersectionObserver" in window)) return;
   targets.forEach((el) => el.classList.add("reveal"));
@@ -219,36 +230,69 @@ document.addEventListener("DOMContentLoaded", () => {
 /* ----- Apple Music / Spotify switch (swaps every player, remembered) ----- */
 function buildPlatformSwitch() {
   const btns = [...document.querySelectorAll(".platform-switch__btn")];
-  const tracks = [...document.querySelectorAll(".track[data-apple]")];
-  if (!btns.length || !tracks.length) return;
+  const player = document.getElementById("player");
+  const frame = player && player.querySelector("iframe");
+  const title = document.getElementById("player-title");
+  const rows = [...document.querySelectorAll(".release[data-apple]")];
+  if (!rows.length) return;
+  let platform = "apple";
+  let current = rows[0];
 
-  function embedFor(t, platform) {
-    if (platform === "spotify" && t.dataset.spotify) {
-      return { src: `https://open.spotify.com/embed/track/${t.dataset.spotify}?utm_source=generator&theme=0`, h: 152 };
+  function embedFor(row) {
+    if (platform === "spotify" && row.dataset.spotify) {
+      return { src: `https://open.spotify.com/embed/track/${row.dataset.spotify}?utm_source=generator&theme=0`, h: 152 };
     }
-    const p = t.dataset.apple;
+    const p = row.dataset.apple;
     return { src: `https://embed.music.apple.com/us/${p}${p.includes("?") ? "&" : "?"}theme=dark`, h: 175 };
   }
+  function streamUrl(row) {
+    return platform === "spotify" && row.dataset.spotify
+      ? `https://open.spotify.com/track/${row.dataset.spotify}`
+      : `https://music.apple.com/us/${row.dataset.apple}`;
+  }
 
-  function setPlatform(platform, save) {
-    tracks.forEach((t) => {
-      const f = t.querySelector("iframe");
-      const e = embedFor(t, platform);
-      if (f && f.src !== e.src) { f.src = e.src; f.height = e.h; }
-      t.classList.toggle("track--apple-only", platform === "spotify" && !t.dataset.spotify);
+  function render() {
+    if (frame) {
+      const e = embedFor(current);
+      if (frame.src !== e.src) { frame.src = e.src; frame.height = e.h; }
+    }
+    if (title) title.textContent = current.dataset.title;
+    rows.forEach((r) => {
+      const on = r === current;
+      r.classList.toggle("is-playing", on);
+      const b = r.querySelector(".release__play");
+      if (b) b.setAttribute("aria-pressed", on ? "true" : "false");
+      const a = r.querySelector(".release__stream");
+      if (a) a.href = withUTM(streamUrl(r));
     });
     btns.forEach((b) => {
       const on = b.dataset.platform === platform;
       b.classList.toggle("is-active", on);
       b.setAttribute("aria-checked", on ? "true" : "false");
     });
-    if (save) { try { localStorage.setItem("louigene-platform", platform); } catch (e) {} }
   }
 
-  btns.forEach((b) => b.addEventListener("click", () => setPlatform(b.dataset.platform, true)));
-  let saved = null;
-  try { saved = localStorage.getItem("louigene-platform"); } catch (e) {}
-  if (saved === "spotify") setPlatform("spotify", false);
+  function play(row) {
+    current = row;
+    render();
+    if (!player) return;
+    if (window.lenis) window.lenis.scrollTo(player, { offset: -110 });
+    else player.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }
+
+  rows.forEach((r) => {
+    const b = r.querySelector(".release__play");
+    if (b) b.addEventListener("click", () => play(r));
+    // The whole row is a play target for pointer users; links inside keep their own behavior
+    r.addEventListener("click", (e) => { if (!e.target.closest("a, button")) play(r); });
+  });
+  btns.forEach((b) => b.addEventListener("click", () => {
+    platform = b.dataset.platform;
+    render();
+    try { localStorage.setItem("louigene-platform", platform); } catch (e) {}
+  }));
+  try { if (localStorage.getItem("louigene-platform") === "spotify") platform = "spotify"; } catch (e) {}
+  render();
 }
 
 
@@ -316,16 +360,17 @@ function buildScrollUI() {
 }
 
 /* ----- UTM on outbound links (helps track where fans come from) ----- */
-function buildOutboundUTM() {
+function withUTM(href) {
   const host = location.hostname;
   const params = { utm_source: host || "louigene", utm_medium: "website", utm_campaign: "artist_site" };
-  document.querySelectorAll('a[href^="http"]').forEach((a) => {
-    let url;
-    try { url = new URL(a.href); } catch (e) { return; }
-    if (url.hostname === host) return; // internal only
-    Object.entries(params).forEach(([k, v]) => { if (!url.searchParams.has(k)) url.searchParams.set(k, v); });
-    a.href = url.toString();
-  });
+  let url;
+  try { url = new URL(href, location.href); } catch (e) { return href; }
+  if (url.hostname === host) return href; // internal only
+  Object.entries(params).forEach(([k, v]) => { if (!url.searchParams.has(k)) url.searchParams.set(k, v); });
+  return url.toString();
+}
+function buildOutboundUTM() {
+  document.querySelectorAll('a[href^="http"]').forEach((a) => { a.href = withUTM(a.href); });
 }
 
 /* ----- Cookie / storage notice ----- */
