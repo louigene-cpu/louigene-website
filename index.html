@@ -30,7 +30,7 @@
     })();
   </script>
 
-  <link rel="preload" as="image" type="image/avif" imagesrcset="assets/hero-960.avif 960w, assets/hero-1600.avif 1600w, assets/hero-2560.avif 2560w" imagesizes="(orientation: portrait) 134vh, 108vw" fetchpriority="high" />
+  <link rel="preload" as="image" type="image/avif" imagesrcset="assets/hero-960.avif 960w, assets/hero-1600.avif 1600w, assets/hero-2560.avif 2560w" imagesizes="(max-width: 780px) 70vh, 99vh" fetchpriority="high" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
@@ -44,63 +44,40 @@
   </div>
 
   <!-- ================= NAV ================= -->
+  <!-- Fixed, transparent, mix-blend-mode: difference so it inverts over any background -->
   <header class="nav" id="top">
-    <a href="#top" class="nav__logo">louigene<span>.</span></a>
-    <a href="#top" class="nav__logo-center" aria-label="louigene. home"><img src="assets/louigene-logo.png" alt="" class="nav__logo-mark" /></a>
-    <nav class="nav__links">
-      <a href="#music">Music</a>
+    <a href="#main" class="nav__logo">louigene<span>.</span></a>
+    <p class="nav__status">Lexington, KY &mdash; R&amp;B / Neo-Soul</p>
+    <nav class="nav__links" aria-label="Primary">
+      <a href="#gallery">Work</a>
       <a href="#about">About</a>
-      <a href="#gallery">Gallery</a>
-      <a href="#faq">FAQ</a>
-      <a href="#connect">Connect</a>
-      <button class="nav__theme" id="theme-toggle" type="button" aria-label="Switch theme">
-        <svg class="nav__theme-ico ico-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-        <svg class="nav__theme-ico ico-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7" stroke-width="1.6" stroke-linecap="round"/></svg>
-      </button>
-      <a href="#music" class="btn btn--sm nav__listen">Listen</a>
-      <button class="nav__toggle" id="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
-        <span></span><span></span><span></span>
-      </button>
+      <a href="#music">Listen</a>
     </nav>
   </header>
 
-  <!-- Mobile menu -->
-  <div class="mobile-menu" id="mobile-menu" data-lenis-prevent hidden>
-    <nav class="mobile-menu__links">
-      <a href="#music">Music</a>
-      <a href="#about">About</a>
-      <a href="#gallery">Gallery</a>
-      <a href="#faq">FAQ</a>
-      <a href="#connect">Connect</a>
-      <a href="#music" class="btn">Listen</a>
-    </nav>
-  </div>
-
   <!-- ================= HERO ================= -->
+  <!-- 12-col grid: wordmark across cols 1-8 at the bottom, portrait frame offset in cols 9-12 -->
   <section class="hero" id="main" tabindex="-1">
-    <div class="hero__media" aria-hidden="true">
-      <picture class="hero__reveal">
-        <source type="image/avif" srcset="assets/hero-960.avif 960w, assets/hero-1600.avif 1600w, assets/hero-2560.avif 2560w" sizes="(orientation: portrait) 134vh, 108vw" />
-        <source type="image/webp" srcset="assets/hero-960.webp 960w, assets/hero-1600.webp 1600w, assets/hero-2560.webp 2560w" sizes="(orientation: portrait) 134vh, 108vw" />
-        <img src="assets/hero-1600.jpg" srcset="assets/hero-960.jpg 960w, assets/hero-1600.jpg 1600w, assets/hero-2560.jpg 2560w" sizes="(orientation: portrait) 134vh, 108vw" width="2560" height="1920" alt="" class="hero__photo" fetchpriority="high" decoding="async" />
-      </picture>
-      <div class="hero__scrim"></div>
-      <div class="hero__glow"></div>
-    </div>
-    <div class="hero__inner">
-      <div class="hero__text">
-        <img src="assets/louigene-logo.png" alt="louigene. logo" class="hero__logo" />
-        <p class="eyebrow">Singer &middot; Songwriter</p>
-        <h1 class="hero__name">louigene<span>.</span></h1>
-        <p class="hero__tag">Feel everything.<br />Apologize for none of it.</p>
-        <div class="hero__cta">
-          <a href="#music" class="btn btn--play"><span class="btn__ico" aria-hidden="true">&#9654;</span> Play latest single</a>
-          <a href="#connect" class="btn btn--ghost">Follow</a>
-        </div>
-        <p class="hero__nowplaying">New: &ldquo;Tennessee Whiskey (Cover)&rdquo; &middot; <a href="https://music.apple.com/us/album/tennessee-whiskey-cover/6815294623?i=6815294628" target="_blank" rel="noopener">Apple Music</a> &middot; <a href="https://open.spotify.com/track/0B4vV4inLMfKKDueTuGIcU" target="_blank" rel="noopener">Spotify</a></p>
+    <div class="hero__copy">
+      <p class="eyebrow hero__meta"><span class="line-mask"><span class="line-mask__inner">Singer &middot; Songwriter</span></span></p>
+      <p class="hero__tag">
+        <span class="line-mask"><span class="line-mask__inner">Feel everything.</span></span>
+        <span class="line-mask"><span class="line-mask__inner">Apologize for none of it.</span></span>
+      </p>
+      <div class="hero__cta">
+        <a href="#music" class="btn btn--play"><span class="btn__ico" aria-hidden="true">&#9654;</span> Play latest single</a>
+        <a href="#connect" class="btn btn--ghost">Follow</a>
       </div>
+      <p class="hero__nowplaying">New: &ldquo;Tennessee Whiskey (Cover)&rdquo; &middot; <a href="https://music.apple.com/us/album/tennessee-whiskey-cover/6815294623?i=6815294628" target="_blank" rel="noopener">Apple Music</a> &middot; <a href="https://open.spotify.com/track/0B4vV4inLMfKKDueTuGIcU" target="_blank" rel="noopener">Spotify</a></p>
+      <h1 class="hero__name"><span class="line-mask"><span class="line-mask__inner">louigene<span class="hero__dot">.</span></span></span></h1>
     </div>
-    <a href="#music" class="scroll-hint" aria-label="Scroll to music">↓</a>
+    <figure class="hero__frame">
+      <picture class="hero__frame-inner">
+        <source type="image/avif" srcset="assets/hero-960.avif 960w, assets/hero-1600.avif 1600w, assets/hero-2560.avif 2560w" sizes="(max-width: 780px) 70vh, 99vh" />
+        <source type="image/webp" srcset="assets/hero-960.webp 960w, assets/hero-1600.webp 1600w, assets/hero-2560.webp 2560w" sizes="(max-width: 780px) 70vh, 99vh" />
+        <img src="assets/hero-1600.jpg" srcset="assets/hero-960.jpg 960w, assets/hero-1600.jpg 1600w, assets/hero-2560.jpg 2560w" sizes="(max-width: 780px) 70vh, 99vh" width="2560" height="1920" alt="louigene. in a green sweater and sunglasses, hands pressed together" class="hero__photo" fetchpriority="high" decoding="async" />
+      </picture>
+    </figure>
   </section>
 
   <!-- ================= MUSIC ================= -->
@@ -296,13 +273,14 @@
 
   <!-- ================= FOOTER ================= -->
   <footer class="footer">
-    <a href="#top" class="footer__logo">louigene<span>.</span></a>
+    <a href="#main" class="footer__logo">louigene<span>.</span></a>
     <nav class="footer__nav" aria-label="Footer">
       <a href="#music">Music</a>
       <a href="#about">About</a>
       <a href="#gallery">Gallery</a>
       <a href="#faq">FAQ</a>
       <a href="#connect">Connect</a>
+      <button class="footer__theme" id="theme-toggle" type="button" aria-label="Switch between dark and light theme">Theme</button>
     </nav>
     <p class="footer__copy">&copy; <span id="year"></span> louigene. All rights reserved.<br />
       <span class="footer__updated">Last updated <time id="last-updated" datetime="2026-09-17">September 17, 2026</time></span>

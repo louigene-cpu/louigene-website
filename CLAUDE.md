@@ -30,10 +30,7 @@ Brand constants:
 - **Never** animate `width`, `height`, `top`, `left`, `right`, `bottom`, or `margin`/`padding`.
 - Throttle scroll and pointer handlers with `requestAnimationFrame`, and use `{ passive: true }` listeners.
 - Images: responsive `<picture>` with AVIF, WebP, and JPEG fallback plus `srcset`/`sizes`. `loading="lazy"` below the fold, and `fetchpriority="high"` only for the hero.
-- Legacy exceptions to clean up when those areas are next touched:
-  - `.hero__reveal` animates `filter` (brightness/blur).
-  - The `breathe` keyframes animate `text-shadow`.
-  - Replace both with opacity/transform-based equivalents.
+- The old legacy exceptions (`.hero__reveal` filter, `breathe` text-shadow) are resolved: the hero reveal is GSAP clip-path/transform and `breathe` animates opacity only.
 
 ## 4. Accessibility
 
@@ -61,9 +58,8 @@ Brand constants:
 | Order | Section | Selector / ID | Purpose |
 |---|---|---|---|
 | — | Global chrome | `.skip-link`, `#scroll-progress`, `#preloader` | Skip link, top progress bar, logo preloader |
-| 1 | Nav | `header.nav#top` | Wordmark, section links, theme toggle, hamburger |
-| — | Mobile menu | `#mobile-menu` | Full-screen menu under 780px |
-| 2 | Hero | `section.hero#main` | Upscaled portrait (`<picture>` + reveal), logo, name, tagline, CTAs, "New:" release line |
+| 1 | Nav | `header.nav#top` | Fixed bar, `mix-blend-mode: difference`: wordmark, location/status, Work / About / Listen |
+| 2 | Hero | `section.hero#main` | 100svh 12-col grid: wordmark across cols 1–8 (bottom), portrait frame in cols 9–12, tagline, CTAs, "New:" release line; entrance in `js/motion.js` |
 | 3 | Music | `section#music` | Apple Music / Spotify switch, featured single, grid of 7 singles (embeds) |
 | 4 | About | `section.section--about#about` | Bio and photo |
 | 5 | Kinetic strip | `section.marquee` | Endless type loop (louigene. / titles / R&B / neo-soul); speed and direction follow scroll velocity (decorative, `aria-hidden`) |
@@ -71,5 +67,5 @@ Brand constants:
 | 7 | FAQ | `section.section--faq#faq` | Expandable `<details>` Q&A |
 | 8 | Signup | `section.signup-band#signup` | Netlify Form `fanlist` (AJAX, honeypot) |
 | 9 | Connect | `section.section--connect#connect` | 6 social cards from `CONFIG`, plus QR code |
-| 10 | Footer | `footer.footer` | Footer nav, last-updated date |
+| 10 | Footer | `footer.footer` | Footer nav, theme toggle, last-updated date |
 | — | Overlays | `#cookie`, `.grain`, `#lightbox`, `.fab` buttons | Storage notice, film grain, photo viewer, contact and back-to-top buttons |

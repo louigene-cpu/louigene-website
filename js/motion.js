@@ -112,6 +112,40 @@
     teardownDepth = () => { t(); ctx.revert(); };
   }
 
+  /* ----- Hero entrance: masked line reveals + clip-path frame (plays once the preloader lifts) ----- */
+  function buildHeroIntro() {
+    const hero = document.querySelector(".hero");
+    if (!hero) return () => {};
+    const lines = hero.querySelectorAll(".hero__copy .line-mask__inner");
+    const frame = hero.querySelector(".hero__frame");
+    const frameInner = hero.querySelector(".hero__frame-inner");
+    const fades = hero.querySelectorAll(".hero__cta, .hero__nowplaying");
+    let observer = null, timer = 0;
+
+    const ctx = gsap.context(() => {
+      // Hidden states are set here (not in CSS), so reduced-motion and no-JS visitors see everything
+      gsap.set(lines, { yPercent: 110 });
+      if (frame) gsap.set(frame, { clipPath: "inset(100% 0% 0% 0%)" });
+      if (frameInner) gsap.set(frameInner, { scale: 1.25 });
+      gsap.set(fades, { opacity: 0, y: 16 });
+
+      const tl = gsap.timeline({ paused: true, defaults: { ease: "expo.out" } });
+      if (frame) tl.to(frame, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.6, ease: "expo.inOut" }, 0);
+      if (frameInner) tl.to(frameInner, { scale: 1, duration: 2.2 }, 0.2);
+      tl.to(lines, { yPercent: 0, duration: 1.3, stagger: 0.09 }, 0.45);
+      tl.to(fades, { opacity: 1, y: 0, duration: 1, stagger: 0.1 }, 0.9);
+
+      const play = () => { if (observer) observer.disconnect(); clearTimeout(timer); tl.play(); };
+      if (hero.classList.contains("is-revealed")) play();
+      else {
+        observer = new MutationObserver(() => { if (hero.classList.contains("is-revealed")) play(); });
+        observer.observe(hero, { attributes: true, attributeFilter: ["class"] });
+        timer = setTimeout(play, 4500); // never leave the hero hidden if the photo is slow
+      }
+    });
+    return () => { if (observer) observer.disconnect(); clearTimeout(timer); ctx.revert(); };
+  }
+
   /* ----- Physical hover layer: fine pointers with motion allowed ----- */
   const FINE_POINTER = "(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)";
 
@@ -217,7 +251,8 @@
   mm.add(FINE_POINTER, () => buildPointer());
   mm.add(MOTION_OK, () => {
     buildDepth();
-    if (typeof window.Lenis === "undefined") return () => teardownDepth();
+    const teardownHero = buildHeroIntro();
+    if (typeof window.Lenis === "undefined") return () => { teardownHero(); teardownDepth(); };
 
     const lenis = new Lenis({ lerp: 0.075, smoothWheel: true });
     window.lenis = lenis;
@@ -257,6 +292,7 @@
 
     // Cleanup runs automatically if the user turns on reduced motion mid-visit
     return () => {
+      teardownHero();
       teardownDepth();
       document.removeEventListener("click", onAnchorClick);
       lockObserver.disconnect();
