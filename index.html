@@ -30,7 +30,7 @@
     })();
   </script>
 
-  <link rel="preload" as="image" type="image/avif" imagesrcset="assets/hero-960.avif 960w, assets/hero-1600.avif 1600w, assets/hero-2560.avif 2560w" imagesizes="(orientation: portrait) 78vh, 108vw" fetchpriority="high" />
+  <link rel="preload" as="image" type="image/avif" imagesrcset="assets/hero-960.avif 960w, assets/hero-1600.avif 1600w, assets/hero-2560.avif 2560w" imagesizes="(orientation: portrait) 134vh, 108vw" fetchpriority="high" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
@@ -65,7 +65,7 @@
   </header>
 
   <!-- Mobile menu -->
-  <div class="mobile-menu" id="mobile-menu" hidden>
+  <div class="mobile-menu" id="mobile-menu" data-lenis-prevent hidden>
     <nav class="mobile-menu__links">
       <a href="#music">Music</a>
       <a href="#about">About</a>
@@ -80,9 +80,9 @@
   <section class="hero" id="main" tabindex="-1">
     <div class="hero__media" aria-hidden="true">
       <picture class="hero__reveal">
-        <source type="image/avif" srcset="assets/hero-960.avif 960w, assets/hero-1600.avif 1600w, assets/hero-2560.avif 2560w" sizes="(orientation: portrait) 78vh, 108vw" />
-        <source type="image/webp" srcset="assets/hero-960.webp 960w, assets/hero-1600.webp 1600w, assets/hero-2560.webp 2560w" sizes="(orientation: portrait) 78vh, 108vw" />
-        <img src="assets/hero-1600.jpg" srcset="assets/hero-960.jpg 960w, assets/hero-1600.jpg 1600w, assets/hero-2560.jpg 2560w" sizes="(orientation: portrait) 78vh, 108vw" width="2560" height="3840" alt="" class="hero__photo" fetchpriority="high" decoding="async" />
+        <source type="image/avif" srcset="assets/hero-960.avif 960w, assets/hero-1600.avif 1600w, assets/hero-2560.avif 2560w" sizes="(orientation: portrait) 134vh, 108vw" />
+        <source type="image/webp" srcset="assets/hero-960.webp 960w, assets/hero-1600.webp 1600w, assets/hero-2560.webp 2560w" sizes="(orientation: portrait) 134vh, 108vw" />
+        <img src="assets/hero-1600.jpg" srcset="assets/hero-960.jpg 960w, assets/hero-1600.jpg 1600w, assets/hero-2560.jpg 2560w" sizes="(orientation: portrait) 134vh, 108vw" width="2560" height="1920" alt="" class="hero__photo" fetchpriority="high" decoding="async" />
       </picture>
       <div class="hero__scrim"></div>
       <div class="hero__glow"></div>
@@ -184,7 +184,7 @@
   <section class="section section--about" id="about">
     <div class="about">
       <div class="about__img">
-        <img src="assets/louigene-cover.png" alt="louigene." />
+        <img src="assets/louigene-cover.png" alt="louigene." width="400" height="400" />
       </div>
       <div class="about__text">
         <p class="eyebrow">About</p>
@@ -198,19 +198,11 @@
     </div>
   </section>
 
-  <!-- ================= SONG MARQUEE ================= -->
+  <!-- ================= KINETIC TYPE STRIP ================= -->
+  <!-- Drifts in an endless loop; speed and direction follow scroll velocity (js/motion.js) -->
   <section class="marquee" aria-hidden="true">
     <div class="marquee__track" id="marquee-track">
-      <span>Tennessee Whiskey</span><i>&middot;</i>
-      <span>i remember who you&rsquo;ll be</span><i>&middot;</i>
-      <span>Hello</span><i>&middot;</i>
-      <span>Knew Me</span><i>&middot;</i>
-      <span>Golden</span><i>&middot;</i>
-      <span>Build My Life</span><i>&middot;</i>
-      <span>Heaven</span><i>&middot;</i>
-      <span>little bit difficult</span><i>&middot;</i>
-      <span>Tennessee Whiskey</span><i>&middot;</i>
-      <span>i remember who you&rsquo;ll be</span>
+      <div class="marquee__group"><span>louigene.</span><i>&middot;</i><span>Tennessee Whiskey</span><i>&middot;</i><span>R&amp;B</span><i>&middot;</i><span>i remember who you&rsquo;ll be</span><i>&middot;</i><span>Neo-Soul</span><i>&middot;</i><span>Hello</span><i>&middot;</i><span>Knew Me</span><i>&middot;</i><span>Golden</span><i>&middot;</i><span>Feel everything</span><i>&middot;</i><span>Build My Life</span><i>&middot;</i><span>Heaven</span><i>&middot;</i><span>Soul</span><i>&middot;</i><span>little bit difficult</span><i>&middot;</i></div>
     </div>
   </section>
 
@@ -222,17 +214,17 @@
       <p class="section__sub">Moments from the road, the studio, and everywhere in between. Tap any photo to enlarge.</p>
     </div>
     <div class="gallery" id="gallery-grid">
-      <button class="gallery__item" type="button"><img src="assets/gallery/IMG_4192.jpg" alt="louigene." loading="lazy" /></button>
-      <button class="gallery__item" type="button"><img src="assets/gallery/IMG_4221.jpg" alt="louigene." loading="lazy" /></button>
-      <button class="gallery__item" type="button"><img src="assets/gallery/IMG_0879.jpg" alt="louigene." loading="lazy" /></button>
-      <button class="gallery__item" type="button"><img src="assets/gallery/IMG_2848.jpg" alt="louigene. behind the camera" loading="lazy" /></button>
-      <button class="gallery__item" type="button"><img src="assets/gallery/IMG_3840.jpg" alt="louigene." loading="lazy" /></button>
-      <button class="gallery__item" type="button"><img src="assets/gallery/IMG_3890.jpg" alt="louigene." loading="lazy" /></button>
-      <button class="gallery__item" type="button"><img src="assets/gallery/IMG_3870.jpg" alt="louigene." loading="lazy" /></button>
-      <button class="gallery__item" type="button"><img src="assets/gallery/IMG_4118.jpg" alt="louigene." loading="lazy" /></button>
-      <button class="gallery__item" type="button"><img src="assets/gallery/IMG_3844.jpg" alt="louigene." loading="lazy" /></button>
-      <button class="gallery__item" type="button"><img src="assets/gallery/IMG_4135.jpg" alt="louigene." loading="lazy" /></button>
-      <button class="gallery__item" type="button"><img src="assets/gallery/IMG_3815.jpg" alt="louigene." loading="lazy" /></button>
+      <button class="gallery__item" type="button"><img src="assets/gallery/IMG_4192.jpg" alt="louigene." width="933" height="1400" loading="lazy" /></button>
+      <button class="gallery__item" type="button"><img src="assets/gallery/IMG_4221.jpg" alt="louigene." width="1400" height="933" loading="lazy" /></button>
+      <button class="gallery__item" type="button"><img src="assets/gallery/IMG_0879.jpg" alt="louigene." width="1050" height="1400" loading="lazy" /></button>
+      <button class="gallery__item" type="button"><img src="assets/gallery/IMG_2848.jpg" alt="louigene. behind the camera" width="1050" height="1400" loading="lazy" /></button>
+      <button class="gallery__item" type="button"><img src="assets/gallery/IMG_3840.jpg" alt="louigene." width="1400" height="933" loading="lazy" /></button>
+      <button class="gallery__item" type="button"><img src="assets/gallery/IMG_3890.jpg" alt="louigene." width="933" height="1400" loading="lazy" /></button>
+      <button class="gallery__item" type="button"><img src="assets/gallery/IMG_3870.jpg" alt="louigene." width="1400" height="933" loading="lazy" /></button>
+      <button class="gallery__item" type="button"><img src="assets/gallery/IMG_4118.jpg" alt="louigene." width="933" height="1400" loading="lazy" /></button>
+      <button class="gallery__item" type="button"><img src="assets/gallery/IMG_3844.jpg" alt="louigene." width="1400" height="933" loading="lazy" /></button>
+      <button class="gallery__item" type="button"><img src="assets/gallery/IMG_4135.jpg" alt="louigene." width="933" height="1400" loading="lazy" /></button>
+      <button class="gallery__item" type="button"><img src="assets/gallery/IMG_3815.jpg" alt="louigene." width="933" height="1400" loading="lazy" /></button>
     </div>
   </section>
 
@@ -337,7 +329,7 @@
   <div class="grain" aria-hidden="true"></div>
 
   <!-- Lightbox -->
-  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="Photo viewer">
+  <div class="lightbox" id="lightbox" data-lenis-prevent aria-hidden="true" role="dialog" aria-label="Photo viewer">
     <button class="lightbox__btn lightbox__close" id="lightbox-close" aria-label="Close">&times;</button>
     <button class="lightbox__btn lightbox__prev" id="lightbox-prev" aria-label="Previous">&#8249;</button>
     <img class="lightbox__img" id="lightbox-img" alt="louigene." />
@@ -347,5 +339,11 @@
   <!-- QR library -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="js/main.js"></script>
+
+  <!-- Motion engine: Lenis smooth scroll + GSAP ScrollTrigger (pinned versions) -->
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+  <script src="js/motion.js" defer></script>
 </body>
 </html>

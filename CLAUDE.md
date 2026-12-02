@@ -1,0 +1,75 @@
+# louigene. — Project Rules
+
+Official artist site for **louigene.** (Paul Louigene, singer-songwriter, Lexington KY).
+Live at https://louigene.netlify.app — deployed by Netlify on every push to `main`
+of github.com/louigene-cpu/louigene-website (`publish = "."`, no build command).
+
+## 1. Architecture (strict)
+
+- **Zero-build static site.** Plain semantic HTML5, modern CSS3, vanilla ES6+ JS.
+- **No npm, no bundlers, no frameworks** (no React, Vite, Next, Tailwind build, etc.). No `package.json`.
+- Third-party libraries (GSAP, ScrollTrigger, Lenis) load as `<script defer>` tags from a pinned-version CDN URL (cdnjs or jsDelivr), never `@latest`.
+- Files: `index.html` (all sections), `css/style.css` (one stylesheet), `js/main.js` (site features, `build*()` functions called from `init()`), `js/motion.js` (Lenis + GSAP/ScrollTrigger engine and all scroll animations; exposes `window.lenis`), `404.html`, `assets/`, `qr/`, `netlify.toml`.
+- Links and handles live in the `CONFIG` object at the top of `js/main.js`. Edit there, not in markup.
+
+## 2. Aesthetic
+
+Inspiration: **locomotive.ca**. Bold editorial typography, high-contrast negative space,
+weighted smooth-scroll inertia, velocity-reactive text, subtle spatial parallax.
+
+Brand constants:
+- Dark cinematic and mysterious by default, with a light theme via `:root[data-theme="light"]`.
+- Colors come only from the CSS tokens on `:root`: `--bg --card --cream --muted --gold --line --nav-bg`.
+- Type: Cormorant Garamond (thin display serif and the wordmark), Space Grotesk / Inter (UI and body).
+- The wordmark is `louigene` + a gold `.` (the period "breathes").
+- Restraint over noise: one bold move per section.
+
+## 3. Performance
+
+- Animate **only** GPU-composited properties: `transform`, `opacity`, `clip-path`.
+- **Never** animate `width`, `height`, `top`, `left`, `right`, `bottom`, or `margin`/`padding`.
+- Throttle scroll and pointer handlers with `requestAnimationFrame`, and use `{ passive: true }` listeners.
+- Images: responsive `<picture>` with AVIF, WebP, and JPEG fallback plus `srcset`/`sizes`. `loading="lazy"` below the fold, and `fetchpriority="high"` only for the hero.
+- Legacy exceptions to clean up when those areas are next touched:
+  - `.hero__reveal` animates `filter` (brightness/blur).
+  - The `breathe` keyframes animate `text-shadow`.
+  - Replace both with opacity/transform-based equivalents.
+
+## 4. Accessibility
+
+- Wrap **all** spatial/GSAP animations in `gsap.matchMedia()` with the condition `(prefers-reduced-motion: no-preference)`. Non-GSAP code checks `window.matchMedia("(prefers-reduced-motion: reduce)")`.
+- With reduced motion, content must be fully visible and static. Never hide content that only an animation reveals.
+- Keep the skip link, visible `:focus-visible` styles, `aria-*` on toggles and dialogs, and alt text on meaningful images.
+- Custom cursors and hover effects must not remove native behavior on touch devices.
+
+## 5. Workflow (owner's standing rules)
+
+- **Batch deploys.** Every push costs Netlify build credits. Build and verify locally with a static server (`python3 -m http.server`), get the owner's approval, then push **once**. No empty "redeploy" commits.
+- Before pushing:
+  - `node --check js/main.js`
+  - Check that CSS braces are balanced.
+  - Confirm no console errors at desktop and mobile widths.
+- **New release checklist:**
+  - Add the song to the Music players, with `data-apple` (album path) and `data-spotify` (track ID).
+  - Update the hero "New:" line.
+  - Add the title to the kinetic strip: the single `.marquee__group` in `index.html`. JS clones it for the seamless loop, so never add a second group by hand.
+- Never expose the owner's personal email on the site.
+- Commit email: `237675177+louigene-cpu@users.noreply.github.com`.
+
+## 6. Page map (`index.html`, top to bottom)
+
+| Order | Section | Selector / ID | Purpose |
+|---|---|---|---|
+| — | Global chrome | `.skip-link`, `#scroll-progress`, `#preloader` | Skip link, top progress bar, logo preloader |
+| 1 | Nav | `header.nav#top` | Wordmark, section links, theme toggle, hamburger |
+| — | Mobile menu | `#mobile-menu` | Full-screen menu under 780px |
+| 2 | Hero | `section.hero#main` | Upscaled portrait (`<picture>` + reveal), logo, name, tagline, CTAs, "New:" release line |
+| 3 | Music | `section#music` | Apple Music / Spotify switch, featured single, grid of 7 singles (embeds) |
+| 4 | About | `section.section--about#about` | Bio and photo |
+| 5 | Kinetic strip | `section.marquee` | Endless type loop (louigene. / titles / R&B / neo-soul); speed and direction follow scroll velocity (decorative, `aria-hidden`) |
+| 6 | Gallery | `section.section--gallery#gallery` | 11 photos plus lightbox |
+| 7 | FAQ | `section.section--faq#faq` | Expandable `<details>` Q&A |
+| 8 | Signup | `section.signup-band#signup` | Netlify Form `fanlist` (AJAX, honeypot) |
+| 9 | Connect | `section.section--connect#connect` | 6 social cards from `CONFIG`, plus QR code |
+| 10 | Footer | `footer.footer` | Footer nav, last-updated date |
+| — | Overlays | `#cookie`, `.grain`, `#lightbox`, `.fab` buttons | Storage notice, film grain, photo viewer, contact and back-to-top buttons |
