@@ -1482,6 +1482,7 @@ body { counter-reset: sec; }
 .release__stream:hover { border-color: var(--cream); }
 .release.is-playing .release__num { color: var(--cream); }
 .release--upcoming .release__title { color: transparent; -webkit-text-stroke: 1px var(--muted); }
+.release__pic { display: contents; }
 .release__cover { display: none; }
 
 @media (hover: hover) and (pointer: fine) {
