@@ -141,62 +141,88 @@
     teardownDepth = () => { t(); ctx.revert(); };
   }
 
-  /* ----- Hero entrance: masked line reveals + clip-path frame (plays once the preloader lifts) ----- */
+  /* ----- Hero entrance (locomotive-style): the full-bleed video starts as a coarse pixel mosaic
+     that sharpens in steps, then the wordmark lines rise. Plays once the preloader lifts. ----- */
   function buildHeroIntro() {
     const hero = document.querySelector(".hero");
     if (!hero) return () => {};
     const lines = hero.querySelectorAll(".hero__copy .line-mask__inner");
     const frame = hero.querySelector(".hero__frame");
     const frameInner = hero.querySelector(".hero__frame-inner");
-    const fades = hero.querySelectorAll(".hero__cta, .hero__nowplaying");
-    let observer = null, timer = 0;
+    const video = hero.querySelector(".hero__video");
+    const fades = hero.querySelectorAll(".hero__cta, .hero__nowplaying, .hero__vidtoggle");
+    let observer = null, timer = 0, canvas = null;
+
+    // Poster as a fallback source until the video has a frame to draw
+    const poster = new Image();
+    if (video && video.poster) poster.src = video.poster;
+    const STEPS = [5, 8, 13, 21, 34, 55, 89, 144];
+
+    function drawMosaic(p) {
+      if (!canvas) return;
+      const src = video && video.readyState >= 2 ? video : (poster.complete && poster.naturalWidth ? poster : null);
+      if (!src) return;
+      const iw = src.videoWidth || src.naturalWidth, ih = src.videoHeight || src.naturalHeight;
+      const W = canvas.clientWidth || 1, H = canvas.clientHeight || 1;
+      const cols = STEPS[Math.min(STEPS.length - 1, Math.floor(p * STEPS.length))];
+      const rows = Math.max(1, Math.round(cols * H / W));
+      // Same crop as object-fit: cover + the video's object-position
+      const pos = getComputedStyle(video).objectPosition.split(" ").map((v) => parseFloat(v) / 100);
+      const k = Math.max(W / iw, H / ih), sw = W / k, sh = H / k;
+      const sx = (iw - sw) * (isNaN(pos[0]) ? 0.5 : pos[0]);
+      const sy = (ih - sh) * (isNaN(pos[1]) ? 0.5 : pos[1]);
+      if (canvas.width !== cols) canvas.width = cols;
+      if (canvas.height !== rows) canvas.height = rows;
+      try { canvas.getContext("2d").drawImage(src, sx, sy, sw, sh, 0, 0, cols, rows); } catch (e) {}
+    }
 
     const ctx = gsap.context(() => {
       // Hidden states are set here (not in CSS), so reduced-motion and no-JS visitors see everything
       gsap.set(lines, { yPercent: 110 });
-      if (frame) gsap.set(frame, { clipPath: "inset(100% 0% 0% 0%)" });
-      if (frameInner) gsap.set(frameInner, { scale: 1.25 });
       gsap.set(fades, { opacity: 0, y: 16 });
+      if (frame && video) {
+        canvas = document.createElement("canvas");
+        canvas.className = "hero__mosaic";
+        canvas.setAttribute("aria-hidden", "true");
+        canvas.width = canvas.height = 1;
+        frame.appendChild(canvas);
+        const ink = canvas.getContext("2d");
+        ink.fillStyle = "#0A0A0B";
+        ink.fillRect(0, 0, 1, 1);
+      }
+      if (frameInner) gsap.set(frameInner, { scale: 1.12 });
 
+      const state = { p: 0 };
       const tl = gsap.timeline({ paused: true, defaults: { ease: "expo.out" } });
-      if (frame) tl.to(frame, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.6, ease: "expo.inOut" }, 0);
-      if (frameInner) tl.to(frameInner, { scale: 1, duration: 2.2 }, 0.2);
-      tl.to(lines, { yPercent: 0, duration: 1.3, stagger: 0.09 }, 0.45);
-      tl.to(fades, { opacity: 1, y: 0, duration: 1, stagger: 0.1 }, 0.9);
+      if (canvas) {
+        tl.to(state, { p: 0.999, duration: 1.5, ease: "power1.in", onUpdate: () => drawMosaic(state.p) }, 0);
+        tl.to(canvas, { opacity: 0, duration: 0.45, ease: "power1.out" }, 1.4);
+      }
+      if (frameInner) tl.to(frameInner, { scale: 1, duration: 2.6, ease: "expo.out" }, 0);
+      tl.to(lines, { yPercent: 0, duration: 1.3, stagger: 0.09 }, 0.9);
+      tl.to(fades, { opacity: 1, y: 0, duration: 1, stagger: 0.1 }, 1.3);
 
-      const play = () => { if (observer) observer.disconnect(); clearTimeout(timer); tl.play(); };
+      const play = () => { if (observer) observer.disconnect(); clearTimeout(timer); drawMosaic(0); tl.play(); };
       if (hero.classList.contains("is-revealed")) play();
       else {
         observer = new MutationObserver(() => { if (hero.classList.contains("is-revealed")) play(); });
         observer.observe(hero, { attributes: true, attributeFilter: ["class"] });
-        timer = setTimeout(play, 4500); // never leave the hero hidden if the photo is slow
+        timer = setTimeout(play, 4500); // never leave the hero hidden if the video is slow
       }
     });
-    return () => { if (observer) observer.disconnect(); clearTimeout(timer); ctx.revert(); };
+    return () => { if (observer) observer.disconnect(); clearTimeout(timer); ctx.revert(); if (canvas) canvas.remove(); };
   }
 
-  /* ----- Hero scroll expansion: pin the hero, grow the frame to fill it (transform only).
-     The frame scales non-uniformly; the video counter-scales so the picture never stretches. ----- */
-  function buildHeroExpand() {
+  /* ----- Hero on scroll: the video drifts slower than the page and dims as the next section arrives ----- */
+  function buildHeroScroll() {
     const hero = document.querySelector(".hero");
-    const frame = hero && hero.querySelector(".hero__frame");
-    const video = frame && frame.querySelector(".hero__video");
-    if (!frame || !video) return () => {};
-    const shade = frame.querySelector(".hero__shade");
-    const fades = hero.querySelectorAll(".hero__meta, .hero__tag, .hero__cta, .hero__nowplaying");
-    const sx = () => hero.clientWidth / frame.offsetWidth;
-    const sy = () => hero.clientHeight / frame.offsetHeight;
-    const m = () => Math.max(sx(), sy());
-
+    const inner = hero && hero.querySelector(".hero__frame-inner");
+    if (!inner) return () => {};
+    const shade = hero.querySelector(".hero__shade");
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({
-        defaults: { ease: "power2.inOut", duration: 1 },
-        scrollTrigger: { trigger: hero, start: "top top", end: "+=90%", scrub: 0.6, pin: true, anticipatePin: 1, invalidateOnRefresh: true },
-      });
-      tl.to(frame, { x: () => -frame.offsetLeft, y: () => -frame.offsetTop, scaleX: sx, scaleY: sy }, 0)
-        .to(video, { scaleX: () => m() / sx(), scaleY: () => m() / sy() }, 0)
-        .fromTo(fades, { opacity: 1, y: 0 }, { opacity: 0, y: -24, duration: 0.45, ease: "power1.in", immediateRender: false }, 0);
-      if (shade) tl.to(shade, { opacity: 0.4, ease: "none" }, 0);
+      const st = { trigger: hero, start: "top top", end: "bottom top", scrub: true };
+      gsap.to(inner, { yPercent: 22, ease: "none", scrollTrigger: st });
+      if (shade) gsap.to(shade, { opacity: 0.65, ease: "none", scrollTrigger: { ...st } });
     });
     return () => ctx.revert();
   }
@@ -362,7 +388,7 @@
   const mm = gsap.matchMedia();
   mm.add(FINE_POINTER, () => buildPointer());
   mm.add(MOTION_OK, () => {
-    const teardownExpand = buildHeroExpand(); // pin first so later triggers measure the added scroll space
+    const teardownExpand = buildHeroScroll();
     buildDepth();
     const teardownHero0 = buildHeroIntro();
     const teardownHero = () => { teardownHero0(); teardownExpand(); };

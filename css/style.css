@@ -1569,20 +1569,37 @@ body { counter-reset: sec; }
 }
 
 /* ==========================================================
-   HERO VIDEO + SCROLL EXPANSION (option B)
-   The frame grows to fill the pinned hero on scroll (transform only, js/motion.js)
+   FULL-BLEED HERO VIDEO (option B, locomotive-style opening)
+   Video fills the hero from first paint; a pixel mosaic resolves into it (js/motion.js)
    ========================================================== */
-.hero__frame { z-index: 1; transform-origin: 0 0; background: var(--bg); }
+.hero__frame,
+.hero__frame-inner { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; }
+.hero__frame { z-index: 0; background: #0A0A0B; overflow: hidden; grid-column: auto; grid-row: auto; align-self: auto; }
+.hero__frame-inner { will-change: transform; }
+.hero__frame .hero__video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0%; background: #0A0A0B; }
+/* Legibility: dark wash rising from the bottom, under the wordmark and copy */
+.hero__frame::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to top, rgba(10,10,11,0.88) 0%, rgba(10,10,11,0.55) 32%, rgba(10,10,11,0) 62%),
+              linear-gradient(to bottom, rgba(10,10,11,0.45) 0%, rgba(10,10,11,0) 18%);
+}
+.hero__shade { position: absolute; inset: 0; background: #0A0A0B; opacity: 0; pointer-events: none; z-index: 1; }
+.hero__mosaic { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; image-rendering: pixelated; pointer-events: none; }
 .hero__copy { z-index: 2; }
-.hero__frame .hero__video { display: block; object-position: 50% 40%; transform-origin: 50% 50%; background: var(--bg); }
-.hero__shade { position: absolute; inset: 0; background: var(--bg); opacity: 0; pointer-events: none; }
+/* The hero sits on video in both themes, so its text stays light */
+.hero .hero__copy, .hero .hero__copy .hero__tag, .hero__name .line-mask__inner { color: #F2F0EC; }
+.hero .hero__meta, .hero .hero__nowplaying { color: rgba(242,240,236,0.72); }
+.hero .hero__nowplaying a { color: #F2F0EC; }
 .hero__vidtoggle {
   position: absolute; right: var(--gutter); bottom: 1.1rem; z-index: 3;
-  background: none; border: 0; padding: 0.3rem 0; cursor: pointer; color: var(--muted);
+  background: none; border: 0; padding: 0.3rem 0; cursor: pointer; color: rgba(242,240,236,0.72);
   font-family: "Space Grotesk", sans-serif; font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase;
 }
-.hero__vidtoggle:hover { color: var(--cream); }
+.hero__vidtoggle:hover { color: #F2F0EC; }
 @media (max-width: 780px) {
-  .hero__frame .hero__video { object-position: 50% 45%; }
-  .hero__vidtoggle { bottom: auto; top: calc(4.6rem + 42svh - 2rem); right: calc(var(--gutter) + 0.6rem); color: var(--cream); }
+  .hero__frame { height: 100%; }
+  .hero__frame .hero__video { object-position: 62% 0%; }
+  .hero__vidtoggle { bottom: auto; top: 4.4rem; }
 }
+.hero .btn--ghost { color: #F2F0EC; border-color: rgba(242,240,236,0.4); }
+.hero .btn--ghost:hover { border-color: #F2F0EC; }
