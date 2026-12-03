@@ -19,7 +19,7 @@ weighted smooth-scroll inertia, velocity-reactive text, subtle spatial parallax.
 
 Brand constants:
 - Dark cinematic and mysterious by default, with a light theme via `:root[data-theme="light"]`.
-- Colors come only from the CSS tokens on `:root`: `--bg --card --cream --muted --gold --line --nav-bg`.
+- Colors come only from the CSS tokens on `:root`: `--bg --card --cream --muted --gold --line --nav-bg`, plus the photo-drawn band colors `--emerald --emerald-hi --clay --sand`. Color bands (About = emerald, kinetic strip = clay, Signup = sand) re-scope `--bg/--cream/--muted/--line` on the section.
 - Type: Cormorant Garamond (thin display serif and the wordmark), Space Grotesk / Inter (UI and body).
 - The wordmark is `louigene` + a gold `.` (the period "breathes").
 - Restraint over noise: one bold move per section.
@@ -60,11 +60,11 @@ Brand constants:
 |---|---|---|---|
 | — | Global chrome | `.skip-link`, `#scroll-progress`, `#preloader` | Skip link, top progress bar, logo preloader |
 | 1 | Nav | `header.nav#top` | Fixed bar, `mix-blend-mode: difference`: wordmark, location/status, Work / About / Listen |
-| 2 | Hero | `section.hero#main` | 100svh full-bleed video loop (`assets/video/hero-loop-hd.{webm,mp4}` 1440px on desktop, `hero-loop.{webm,mp4}` 720px on phones, poster `hero-poster.jpg`; face cropped below the eyes), wordmark across cols 1–8, tagline, CTAs, "New:" line, Pause motion button. Pixel-mosaic entrance + scroll parallax in `js/motion.js`; playback in `buildHeroVideo()` |
+| 2 | Hero | `section.hero#main` | 100svh full-bleed video loop (`assets/video/hero-loop-hd.{webm,mp4}` 1440px on desktop, `hero-loop.{webm,mp4}` 720px on phones, poster `hero-poster.jpg`; face cropped below the eyes), wordmark across cols 1–8, tagline, CTAs, "New:" line, Pause motion button. Letterbox-open + light-leak entrance and scroll parallax in `js/motion.js`; playback in `buildHeroVideo()` |
 | 3 | Music | `section#music` | Apple Music / Spotify switch, one shared player (`#player`), Selected Releases Index (`ol#releases`: hairline rows, floating cover on hover) |
-| 4 | About | `section.section--about#about` | Asymmetric bio: pull-quote cols 1–7 + photo, body copy and `#bio-links` (from `CONFIG`) in cols 9–12 |
+| 4 | About | `section.section--about#about` | Emerald band. Asymmetric bio: pull-quote cols 1–7 + photo, body copy and `#bio-links` (from `CONFIG`) in cols 9–12 |
 | 5 | Kinetic strip | `section.marquee` | Endless type loop (louigene. / titles / R&B / neo-soul); speed and direction follow scroll velocity (decorative, `aria-hidden`) |
-| 6 | Gallery | `section.section--gallery#gallery` | 11 photos plus lightbox |
+| 6 | Gallery | `section.section--gallery#gallery` | 18 photos (responsive AVIF/WebP/JPEG in `assets/gallery/<name>-{sm,lg}`) plus lightbox |
 | 7 | FAQ | `section.section--faq#faq` | Expandable `<details>` Q&A |
 | 8 | Signup | `section.signup-band#signup` | Netlify Form `fanlist` (AJAX, honeypot) |
 | 9 | Connect | `section.section--connect#connect` | 6 social cards from `CONFIG`, plus QR code |

@@ -61,44 +61,28 @@
     });
   });
 
-  /* ----- Pixel reveal: a photo starts as coarse blocks and sharpens in steps (the hero's opening, reused) ----- */
-  const VEIL_STEPS = [4, 7, 12, 20, 34, 58, 96];
-  function pixelReveal(box, img, overscan) {
-    const canvas = document.createElement("canvas");
-    canvas.className = "pixel-veil";
-    canvas.setAttribute("aria-hidden", "true");
-    canvas.width = canvas.height = 1;
-    const ink = canvas.getContext("2d");
-    ink.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim() || "#0A0A0B";
-    ink.fillRect(0, 0, 1, 1);
-    box.appendChild(canvas);
-    const state = { p: 0 };
-    const draw = () => {
-      const iw = img.naturalWidth, ih = img.naturalHeight;
-      if (!iw || !ih) return;
-      const W = box.clientWidth || 1, H = box.clientHeight || 1;
-      const cols = VEIL_STEPS[Math.min(VEIL_STEPS.length - 1, Math.floor(state.p * VEIL_STEPS.length))];
-      const rows = Math.max(1, Math.round(cols * H / W));
-      // Match object-fit: cover, then the parallax overscan (image is scaled up inside its frame)
-      const k = Math.max(W / iw, H / ih) * (overscan || 1);
-      const sw = W / k, sh = H / k;
-      if (canvas.width !== cols) canvas.width = cols;
-      if (canvas.height !== rows) canvas.height = rows;
-      try { ink.drawImage(img, (iw - sw) / 2, (ih - sh) / 2, sw, sh, 0, 0, cols, rows); } catch (e) {}
-    };
-    const lift = () => gsap.to(canvas, { opacity: 0, duration: 0.4, ease: "power1.out", onComplete: () => canvas.remove() });
-    const run = () => {
-      const ready = img.complete && img.naturalWidth ? Promise.resolve()
-        : (img.decode ? img.decode() : new Promise((res, rej) => { img.addEventListener("load", res, { once: true }); img.addEventListener("error", rej, { once: true }); }));
-      ready.then(() => {
-        draw();
-        gsap.timeline()
-          .to(state, { p: 0.999, duration: 1.1, ease: "power1.in", onUpdate: draw })
-          .add(lift(), 1.0);
-      }, lift);
-    };
-    ScrollTrigger.create({ trigger: box, start: "top 85%", once: true, onEnter: run });
-    return canvas;
+  /* ----- Develop reveal: a photo opens on a diagonal while a warm light leak sweeps across it,
+     like film catching sun. Only clip-path, transform and opacity are animated. ----- */
+  const OPEN_FROM = "polygon(0% 100%, 0% 100%, 0% 100%, 0% 100%)";
+  const OPEN_TO = "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)";
+  function makeLeak(box) {
+    const leak = document.createElement("span");
+    leak.className = "light-leak";
+    leak.setAttribute("aria-hidden", "true");
+    box.appendChild(leak);
+    return leak;
+  }
+  function developReveal(box) {
+    const leak = makeLeak(box);
+    gsap.set(box, { clipPath: OPEN_FROM });
+    gsap.set(leak, { xPercent: -110, opacity: 0 });
+    const tl = gsap.timeline({ paused: true, onComplete: () => { leak.remove(); gsap.set(box, { clearProps: "clipPath" }); } });
+    tl.to(box, { clipPath: OPEN_TO, duration: 1.6, ease: "expo.inOut" }, 0)
+      .to(leak, { opacity: 0.85, duration: 0.5, ease: "power1.out" }, 0.35)
+      .to(leak, { xPercent: 110, duration: 1.9, ease: "power2.inOut" }, 0.35)
+      .to(leak, { opacity: 0, duration: 0.7, ease: "power1.in" }, 1.55);
+    ScrollTrigger.create({ trigger: box, start: "top 88%", once: true, onEnter: () => tl.play() });
+    return leak;
   }
 
   /* ----- Kinetic type strip: duplicate the group so xPercent -50 loops seamlessly ----- */
@@ -168,8 +152,7 @@
         scrollTrigger: { trigger: quote, start: "top 80%", once: true },
       });
       gsap.utils.toArray(".bio__photo, .gallery__item").forEach((box) => {
-        const img = box.querySelector("img");
-        if (img) veils.push(pixelReveal(box, img, 1.18));
+        veils.push(developReveal(box));
       });
       // Children are read when the block enters: #bio-links is filled by main.js after this file runs
       gsap.utils.toArray(".bio__body, .bio__links").forEach((block) => {
@@ -208,68 +191,43 @@
     teardownDepth = () => { t(); ctx.revert(); veils.forEach((v) => v.remove()); };
   }
 
-  /* ----- Hero entrance (locomotive-style): the full-bleed video starts as a coarse pixel mosaic
-     that sharpens in steps, then the wordmark lines rise. Plays once the preloader lifts. ----- */
+  /* ----- Hero entrance: the video opens from a thin cinematic letterbox to full bleed while it
+     settles from a slow zoom, a warm light leak drifts across, then the wordmark lines rise.
+     Plays once the preloader lifts. ----- */
   function buildHeroIntro() {
     const hero = document.querySelector(".hero");
     if (!hero) return () => {};
     const lines = hero.querySelectorAll(".hero__copy .line-mask__inner");
     const frame = hero.querySelector(".hero__frame");
     const frameInner = hero.querySelector(".hero__frame-inner");
-    const video = hero.querySelector(".hero__video");
     const fades = hero.querySelectorAll(".hero__cta, .hero__nowplaying, .hero__vidtoggle");
-    let observer = null, timer = 0, canvas = null;
-
-    // Poster as a fallback source until the video has a frame to draw
-    const poster = new Image();
-    if (video && video.poster) poster.src = video.poster;
-    const STEPS = [5, 8, 13, 21, 34, 55, 89, 144];
-
-    function drawMosaic(p) {
-      if (!canvas) return;
-      const src = video && video.readyState >= 2 ? video : (poster.complete && poster.naturalWidth ? poster : null);
-      if (!src) return;
-      const iw = src.videoWidth || src.naturalWidth, ih = src.videoHeight || src.naturalHeight;
-      const W = canvas.clientWidth || 1, H = canvas.clientHeight || 1;
-      const cols = STEPS[Math.min(STEPS.length - 1, Math.floor(p * STEPS.length))];
-      const rows = Math.max(1, Math.round(cols * H / W));
-      // Same crop as object-fit: cover + the video's object-position
-      const pos = getComputedStyle(video).objectPosition.split(" ").map((v) => parseFloat(v) / 100);
-      const k = Math.max(W / iw, H / ih), sw = W / k, sh = H / k;
-      const sx = (iw - sw) * (isNaN(pos[0]) ? 0.5 : pos[0]);
-      const sy = (ih - sh) * (isNaN(pos[1]) ? 0.5 : pos[1]);
-      if (canvas.width !== cols) canvas.width = cols;
-      if (canvas.height !== rows) canvas.height = rows;
-      try { canvas.getContext("2d").drawImage(src, sx, sy, sw, sh, 0, 0, cols, rows); } catch (e) {}
-    }
+    let observer = null, timer = 0, leak = null;
 
     const ctx = gsap.context(() => {
       // Hidden states are set here (not in CSS), so reduced-motion and no-JS visitors see everything
       gsap.set(lines, { yPercent: 110 });
       gsap.set(fades, { opacity: 0, y: 16 });
-      if (frame && video) {
-        canvas = document.createElement("canvas");
-        canvas.className = "hero__mosaic";
-        canvas.setAttribute("aria-hidden", "true");
-        canvas.width = canvas.height = 1;
-        frame.appendChild(canvas);
-        const ink = canvas.getContext("2d");
-        ink.fillStyle = "#0A0A0B";
-        ink.fillRect(0, 0, 1, 1);
-      }
-      if (frameInner) gsap.set(frameInner, { scale: 1.12 });
-
-      const state = { p: 0 };
       const tl = gsap.timeline({ paused: true, defaults: { ease: "expo.out" } });
-      if (canvas) {
-        tl.to(state, { p: 0.999, duration: 1.5, ease: "power1.in", onUpdate: () => drawMosaic(state.p) }, 0);
-        tl.to(canvas, { opacity: 0, duration: 0.45, ease: "power1.out" }, 1.4);
+      if (frame) {
+        leak = makeLeak(frame);
+        leak.classList.add("light-leak--hero");
+        gsap.set(frame, { clipPath: "inset(44% 10% 44% 10%)" });
+        gsap.set(leak, { xPercent: -110, opacity: 0 });
+        tl.to(frame, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.9, ease: "expo.inOut" }, 0)
+          .to(leak, { opacity: 0.7, duration: 0.6, ease: "power1.out" }, 0.6)
+          .to(leak, { xPercent: 110, duration: 2.4, ease: "power2.inOut" }, 0.6)
+          .to(leak, { opacity: 0, duration: 0.8, ease: "power1.in" }, 2.2)
+          .add(() => gsap.set(frame, { clearProps: "clipPath" }), 1.95)
+          .add(() => { if (leak) { leak.remove(); leak = null; } }, 3.05);
       }
-      if (frameInner) tl.to(frameInner, { scale: 1, duration: 2.6, ease: "expo.out" }, 0);
-      tl.to(lines, { yPercent: 0, duration: 1.3, stagger: 0.09 }, 0.9);
-      tl.to(fades, { opacity: 1, y: 0, duration: 1, stagger: 0.1 }, 1.3);
+      if (frameInner) {
+        gsap.set(frameInner, { scale: 1.22 });
+        tl.to(frameInner, { scale: 1, duration: 3, ease: "expo.out" }, 0.2);
+      }
+      tl.to(lines, { yPercent: 0, duration: 1.3, stagger: 0.09 }, 1.2);
+      tl.to(fades, { opacity: 1, y: 0, duration: 1, stagger: 0.1 }, 1.6);
 
-      const play = () => { if (observer) observer.disconnect(); clearTimeout(timer); drawMosaic(0); tl.play(); };
+      const play = () => { if (observer) observer.disconnect(); clearTimeout(timer); tl.play(); };
       if (hero.classList.contains("is-revealed")) play();
       else {
         observer = new MutationObserver(() => { if (hero.classList.contains("is-revealed")) play(); });
@@ -277,7 +235,7 @@
         timer = setTimeout(play, 4500); // never leave the hero hidden if the video is slow
       }
     });
-    return () => { if (observer) observer.disconnect(); clearTimeout(timer); ctx.revert(); if (canvas) canvas.remove(); };
+    return () => { if (observer) observer.disconnect(); clearTimeout(timer); ctx.revert(); if (leak) leak.remove(); };
   }
 
   /* ----- Hero on scroll: the video drifts slower than the page and dims as the next section arrives ----- */
