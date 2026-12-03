@@ -1437,7 +1437,6 @@ body { counter-reset: sec; }
   cursor: pointer;
   transition: opacity 0.4s ease;
 }
-.release--upcoming { cursor: default; }
 .release__num,
 .release__meta {
   font-family: "Space Grotesk", sans-serif;
@@ -1481,7 +1480,6 @@ body { counter-reset: sec; }
 }
 .release__stream:hover { border-color: var(--cream); }
 .release.is-playing .release__num { color: var(--cream); }
-.release--upcoming .release__title { color: transparent; -webkit-text-stroke: 1px var(--muted); }
 .release__pic { display: contents; }
 .release__cover { display: none; }
 
@@ -1566,10 +1564,6 @@ body { counter-reset: sec; }
   .release__title { grid-column: 2; grid-row: 2; font-size: clamp(2rem, 10vw, 2.8rem); }
   .release__meta { grid-column: 2; grid-row: 3; }
   .release__actions { grid-column: 2; grid-row: 4; justify-self: start; margin-top: 0.4rem; }
-  .release--upcoming .release__num,
-  .release--upcoming .release__title,
-  .release--upcoming .release__meta,
-  .release--upcoming .release__actions { grid-column: 1 / -1; }
   .bio > *, .bio__quote, .bio__photo, .bio__body, .bio__links { grid-column: 1 / -1; grid-row: auto; }
   .bio__photo { margin-bottom: 2.4rem; }
 }
