@@ -409,6 +409,80 @@
     };
   }
 
+  /* ----- Digitized text (locomotive-style): letters flicker through glyphs and resolve left to right.
+     Runs on hover for links/labels and once as small text scrolls into view. Final text is always the
+     original string, and nothing is hidden before it plays. ----- */
+  const GLYPHS_UP = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&/<>_+=*";
+  const GLYPHS_LO = "abcdefghijklmnopqrstuvwxyz0123456789#%&/<>_+=*";
+  const scrambleState = new WeakMap(); // element -> { nodes: [[textNode, original]], raf }
+  function textNodesOf(el) {
+    const out = [];
+    const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
+      acceptNode: (n) => (n.nodeValue.trim() && !n.parentElement.closest("svg, .split-char") ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT),
+    });
+    while (walk.nextNode()) out.push(walk.currentNode);
+    return out;
+  }
+  function scramble(el, duration) {
+    let st = scrambleState.get(el);
+    if (!st) {
+      st = { nodes: textNodesOf(el).map((n) => [n, n.nodeValue]), raf: 0 };
+      if (!st.nodes.length) return;
+      if (!el.dataset.text) el.dataset.text = el.textContent.trim();
+      scrambleState.set(el, st);
+    }
+    cancelAnimationFrame(st.raf);
+    const total = st.nodes.reduce((a, [, t]) => a + t.length, 0) || 1;
+    const ms = duration || Math.min(900, 320 + total * 14);
+    // Hold the box while glyphs change width so neighbours don't jitter
+    const w = el.getBoundingClientRect().width;
+    if (getComputedStyle(el).display === "inline") el.classList.add("is-scrambling");
+    el.style.width = w + "px";
+    const t0 = performance.now();
+    const frame = (now) => {
+      const p = Math.min(1, (now - t0) / ms);
+      let i = 0;
+      st.nodes.forEach(([node, orig]) => {
+        let out = "";
+        for (const ch of orig) {
+          const settle = (i++ / total) * 0.75 + 0.25; // each letter locks in after its turn
+          if (p >= settle || !/[A-Za-z0-9À-ž]/.test(ch)) out += ch;
+          else {
+            const set = ch === ch.toLowerCase() && ch !== ch.toUpperCase() ? GLYPHS_LO : GLYPHS_UP;
+            out += set[(Math.random() * set.length) | 0];
+          }
+        }
+        node.nodeValue = out;
+      });
+      if (p < 1) st.raf = requestAnimationFrame(frame);
+      else {
+        st.nodes.forEach(([node, orig]) => (node.nodeValue = orig));
+        el.classList.remove("is-scrambling");
+        el.style.width = "";
+      }
+    };
+    st.raf = requestAnimationFrame(frame);
+  }
+  function buildScramble() {
+    const offs = [];
+    const HOVER = ".nav__links a, .nav__status, .btn, .eyebrow, .footer a, .bio__links a, .release__meta, .social, .platform-btn, .hero__vidtoggle, .hero__nowplaying a, summary";
+    const REVEAL = ".eyebrow, .section__sub, .release__meta, .bio__signature, .footer__copy, .player__label";
+    if (window.matchMedia("(hover: hover)").matches) {
+      document.querySelectorAll(HOVER).forEach((el) => {
+        const fn = () => scramble(el);
+        el.addEventListener("mouseenter", fn, { passive: true });
+        offs.push(() => el.removeEventListener("mouseenter", fn));
+      });
+    }
+    const triggers = gsap.utils.toArray(REVEAL).map((el) =>
+      ScrollTrigger.create({ trigger: el, start: "top 90%", once: true, onEnter: () => scramble(el, 1100) })
+    );
+    return () => {
+      offs.forEach((off) => off());
+      triggers.forEach((t) => t.kill());
+    };
+  }
+
   /* ----- Weighted smooth scroll: motion-OK users only ----- */
   const mm = gsap.matchMedia();
   mm.add(FINE_POINTER, () => buildPointer());
@@ -416,7 +490,8 @@
     const teardownExpand = buildHeroScroll();
     buildDepth();
     const teardownHero0 = buildHeroIntro();
-    const teardownHero = () => { teardownHero0(); teardownExpand(); };
+    const teardownScramble = buildScramble();
+    const teardownHero = () => { teardownHero0(); teardownExpand(); teardownScramble(); };
     if (typeof window.Lenis === "undefined") return () => { teardownHero(); teardownDepth(); };
 
     const lenis = new Lenis({ lerp: 0.075, smoothWheel: true });
@@ -474,7 +549,7 @@
       if (!target) return;
       e.preventDefault();
       if (link.closest(".nav")) {
-        curtainTo(target, link.textContent.trim());
+        curtainTo(target, link.dataset.text || link.textContent.trim());
         history.pushState(null, "", id);
         return;
       }

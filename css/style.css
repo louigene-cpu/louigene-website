@@ -1701,3 +1701,6 @@ body { counter-reset: sec; }
 .social:hover .social__icon { fill: var(--emerald-hi); }
 :root[data-theme="light"] .release:hover .release__title,
 :root[data-theme="light"] details[open] > summary { color: var(--clay); }
+
+/* Digitized text: the box is held at its resting width while glyphs flicker */
+.is-scrambling { display: inline-block; white-space: nowrap; }
