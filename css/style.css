@@ -1603,3 +1603,33 @@ body { counter-reset: sec; }
 }
 .hero .btn--ghost { color: #F2F0EC; border-color: rgba(242,240,236,0.4); }
 .hero .btn--ghost:hover { border-color: #F2F0EC; }
+
+/* ==========================================================
+   LOCOMOTIVE-STYLE TRANSITIONS (letter titles, pixel veils, nav curtain, footer)
+   All motion is driven from js/motion.js inside the reduced-motion guard
+   ========================================================== */
+.split-word { display: inline-block; overflow: hidden; vertical-align: top; white-space: nowrap; padding-bottom: 0.1em; margin-bottom: -0.1em; }
+.split-char { display: inline-block; will-change: transform; }
+
+.pixel-veil { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; image-rendering: pixelated; pointer-events: none; }
+
+.curtain {
+  position: fixed; inset: 0; z-index: 300; visibility: hidden; pointer-events: none;
+  background: var(--cream); color: var(--bg);
+  display: flex; align-items: flex-end; padding: 0 var(--gutter) clamp(2rem, 6vh, 4rem);
+}
+.curtain__label { display: block; overflow: hidden; padding-bottom: 0.08em; }
+.curtain__inner {
+  display: block; font-family: "Cormorant Garamond", serif; font-weight: 300;
+  font-size: clamp(4.5rem, 15vw, 13rem); line-height: 0.92; letter-spacing: -0.03em;
+}
+.curtain__inner span { color: var(--gold); }
+
+.footer { overflow: hidden; position: relative; }
+.footer__mark {
+  grid-column: 1 / -1; margin: clamp(3rem, 8vw, 6rem) 0 0;
+  font-family: "Cormorant Garamond", serif; font-weight: 300; color: var(--cream);
+  font-size: calc((100vw - 2 * var(--gutter)) / 3.3); line-height: 0.8; letter-spacing: -0.03em;
+}
+.footer__mark .split-word { padding-bottom: 0.14em; margin-bottom: -0.14em; }
+.footer__mark-dot { color: var(--gold); }

@@ -37,18 +37,69 @@
     });
   }
 
-  /* ----- Heading line masks: wrap once; harmless static markup if motion is off ----- */
-  const headings = [...document.querySelectorAll(".section__title")];
+  /* ----- Headings split into letters inside word masks (static markup is harmless if motion is off).
+     The heading keeps its full text as an aria-label so screen readers read words, not letters. ----- */
+  const headings = [...document.querySelectorAll(".section__title, .bio__heading")];
   headings.forEach((h) => {
-    if (h.querySelector(".line-mask")) return;
-    const inner = document.createElement("span");
-    inner.className = "line-mask__inner";
-    while (h.firstChild) inner.appendChild(h.firstChild);
-    const mask = document.createElement("span");
-    mask.className = "line-mask";
-    mask.appendChild(inner);
-    h.appendChild(mask);
+    if (h.dataset.split) return;
+    const text = h.textContent.replace(/\s+/g, " ").trim();
+    h.dataset.split = "1";
+    h.setAttribute("aria-label", text);
+    h.textContent = "";
+    text.split(" ").forEach((word, i, words) => {
+      const w = document.createElement("span");
+      w.className = "split-word";
+      w.setAttribute("aria-hidden", "true");
+      [...word].forEach((ch) => {
+        const c = document.createElement("span");
+        c.className = "split-char";
+        c.textContent = ch;
+        w.appendChild(c);
+      });
+      h.appendChild(w);
+      if (i < words.length - 1) h.appendChild(document.createTextNode(" "));
+    });
   });
+
+  /* ----- Pixel reveal: a photo starts as coarse blocks and sharpens in steps (the hero's opening, reused) ----- */
+  const VEIL_STEPS = [4, 7, 12, 20, 34, 58, 96];
+  function pixelReveal(box, img, overscan) {
+    const canvas = document.createElement("canvas");
+    canvas.className = "pixel-veil";
+    canvas.setAttribute("aria-hidden", "true");
+    canvas.width = canvas.height = 1;
+    const ink = canvas.getContext("2d");
+    ink.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim() || "#0A0A0B";
+    ink.fillRect(0, 0, 1, 1);
+    box.appendChild(canvas);
+    const state = { p: 0 };
+    const draw = () => {
+      const iw = img.naturalWidth, ih = img.naturalHeight;
+      if (!iw || !ih) return;
+      const W = box.clientWidth || 1, H = box.clientHeight || 1;
+      const cols = VEIL_STEPS[Math.min(VEIL_STEPS.length - 1, Math.floor(state.p * VEIL_STEPS.length))];
+      const rows = Math.max(1, Math.round(cols * H / W));
+      // Match object-fit: cover, then the parallax overscan (image is scaled up inside its frame)
+      const k = Math.max(W / iw, H / ih) * (overscan || 1);
+      const sw = W / k, sh = H / k;
+      if (canvas.width !== cols) canvas.width = cols;
+      if (canvas.height !== rows) canvas.height = rows;
+      try { ink.drawImage(img, (iw - sw) / 2, (ih - sh) / 2, sw, sh, 0, 0, cols, rows); } catch (e) {}
+    };
+    const lift = () => gsap.to(canvas, { opacity: 0, duration: 0.4, ease: "power1.out", onComplete: () => canvas.remove() });
+    const run = () => {
+      const ready = img.complete && img.naturalWidth ? Promise.resolve()
+        : (img.decode ? img.decode() : new Promise((res, rej) => { img.addEventListener("load", res, { once: true }); img.addEventListener("error", rej, { once: true }); }));
+      ready.then(() => {
+        draw();
+        gsap.timeline()
+          .to(state, { p: 0.999, duration: 1.1, ease: "power1.in", onUpdate: draw })
+          .add(lift(), 1.0);
+      }, lift);
+    };
+    ScrollTrigger.create({ trigger: box, start: "top 85%", once: true, onEnter: run });
+    return canvas;
+  }
 
   /* ----- Kinetic type strip: duplicate the group so xPercent -50 loops seamlessly ----- */
   const stripTrack = document.getElementById("marquee-track");
@@ -59,6 +110,7 @@
   let teardownDepth = () => {};
   function buildDepth() {
     teardownDepth = () => {};
+    const veils = [];
     const ctx = gsap.context(() => {
       // 1. Endless drift; scroll velocity boosts speed, scroll direction sets direction
       if (stripTrack) {
@@ -115,30 +167,45 @@
         clipPath: "inset(0% 0% 100% 0%)", y: 40, duration: 1.4, ease: "expo.out",
         scrollTrigger: { trigger: quote, start: "top 80%", once: true },
       });
-      const photo = document.querySelector(".bio__photo");
-      if (photo) gsap.from(photo, {
-        clipPath: "inset(100% 0% 0% 0%)", duration: 1.5, ease: "expo.inOut",
-        scrollTrigger: { trigger: photo, start: "top 85%", once: true },
+      gsap.utils.toArray(".bio__photo, .gallery__item").forEach((box) => {
+        const img = box.querySelector("img");
+        if (img) veils.push(pixelReveal(box, img, 1.18));
       });
+      // Children are read when the block enters: #bio-links is filled by main.js after this file runs
       gsap.utils.toArray(".bio__body, .bio__links").forEach((block) => {
-        gsap.from(block.children, {
-          opacity: 0, y: 24, duration: 0.9, stagger: 0.07, ease: "power3.out",
-          scrollTrigger: { trigger: block, start: "top 82%", once: true },
+        gsap.set(block, { opacity: 0 }); // hold the block back until its children can be staggered in
+        ScrollTrigger.create({
+          trigger: block, start: "top 82%", once: true,
+          onEnter: () => {
+            gsap.set(block, { opacity: 1 });
+            if (block.children.length) gsap.from(block.children, { opacity: 0, y: 24, duration: 0.9, stagger: 0.07, ease: "power3.out" });
+          },
         });
       });
 
       // 5. Section headings rise out of an overflow mask as they enter the lower 80%
       headings.forEach((h) => {
-        gsap.from(h.querySelector(".line-mask__inner"), {
-          yPercent: 110,
-          duration: 1.1,
+        gsap.from(h.querySelectorAll(".split-char"), {
+          yPercent: 118,
+          rotate: 4,
+          duration: 1.05,
           ease: "expo.out",
-          scrollTrigger: { trigger: h, start: "top 80%", once: true },
+          stagger: 0.028,
+          scrollTrigger: { trigger: h, start: "top 85%", once: true },
         });
       });
+
+      // 6. Footer: the content holds still while the page slides off it, and the giant wordmark rises letter by letter
+      const footer = document.querySelector(".footer");
+      if (footer) {
+        const tl = gsap.timeline({ scrollTrigger: { trigger: footer, start: "top bottom", end: "bottom bottom", scrub: true } });
+        tl.fromTo(footer.querySelectorAll(":scope > *"), { y: () => -footer.offsetHeight * 0.45 }, { y: 0, ease: "none" }, 0);
+        const chars = footer.querySelectorAll(".footer__mark .split-char");
+        if (chars.length) tl.from(chars, { yPercent: 105, ease: "power2.out", stagger: 0.04, duration: 0.6 }, 0.3);
+      }
     });
     const t = teardownDepth;
-    teardownDepth = () => { t(); ctx.revert(); };
+    teardownDepth = () => { t(); ctx.revert(); veils.forEach((v) => v.remove()); };
   }
 
   /* ----- Hero entrance (locomotive-style): the full-bleed video starts as a coarse pixel mosaic
@@ -410,6 +477,35 @@
     const lockObserver = new MutationObserver(syncLock);
     lockObserver.observe(document.body, { attributes: true, attributeFilter: ["style"] });
 
+    // Nav links: an ivory curtain sweeps up with the section name, the page jumps underneath, the curtain lifts away
+    const curtain = document.createElement("div");
+    curtain.className = "curtain";
+    curtain.setAttribute("aria-hidden", "true");
+    curtain.innerHTML = '<span class="curtain__label"><span class="curtain__inner"></span></span>';
+    document.body.appendChild(curtain);
+    const curtainText = curtain.querySelector(".curtain__inner");
+    let curtainBusy = false;
+    const curtainTo = (target, label) => {
+      if (curtainBusy) return;
+      curtainBusy = true;
+      curtainText.innerHTML = "";
+      curtainText.append(label.replace(/\.$/, ""));
+      const dot = document.createElement("span");
+      dot.textContent = ".";
+      curtainText.appendChild(dot);
+      gsap.timeline({ onComplete: () => { curtainBusy = false; gsap.set(curtain, { visibility: "hidden" }); } })
+        .set(curtain, { visibility: "visible", clipPath: "inset(100% 0% 0% 0%)" })
+        .set(curtainText, { yPercent: 110 })
+        .to(curtain, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.75, ease: "expo.inOut" })
+        .to(curtainText, { yPercent: 0, duration: 0.7, ease: "expo.out" }, 0.4)
+        .add(() => {
+          lenis.scrollTo(target, { immediate: true, force: true });
+          ScrollTrigger.update();
+        }, 0.8)
+        .to(curtainText, { yPercent: -110, duration: 0.5, ease: "expo.in" }, 1.25)
+        .to(curtain, { clipPath: "inset(0% 0% 100% 0%)", duration: 0.85, ease: "expo.inOut" }, 1.45);
+    };
+
     // In-page links glide instead of jumping (skip link stays native for keyboard users)
     const onAnchorClick = (e) => {
       const link = e.target.closest('a[href^="#"]');
@@ -419,6 +515,11 @@
       const target = document.querySelector(id);
       if (!target) return;
       e.preventDefault();
+      if (link.closest(".nav")) {
+        curtainTo(target, link.textContent.trim());
+        history.pushState(null, "", id);
+        return;
+      }
       // Re-aim on arrival in case lazy content above the target changed the layout mid-scroll
       lenis.scrollTo(target, {
         force: true,
@@ -435,6 +536,7 @@
       teardownHero();
       teardownDepth();
       document.removeEventListener("click", onAnchorClick);
+      curtain.remove();
       lockObserver.disconnect();
       gsap.ticker.remove(raf);
       gsap.ticker.lagSmoothing(500, 33);
