@@ -223,6 +223,7 @@ document.addEventListener("DOMContentLoaded", () => {
   buildOutboundUTM();
   buildCookie();
   buildPreloader();
+  buildHeroVideo();
   buildPlatformSwitch();
   document.getElementById("year").textContent = new Date().getFullYear();
 });
@@ -406,11 +407,37 @@ function buildPreloader() {
       if (hero) requestAnimationFrame(() => hero.classList.add("is-revealed"));
     }, 250);
   };
-  if (photo && !photo.complete) {
-    photo.addEventListener("load", done, { once: true });
+  const isVideo = photo && photo.tagName === "VIDEO";
+  const ready = photo && (isVideo ? photo.readyState >= 1 : photo.complete);
+  if (photo && !ready) {
+    photo.addEventListener(isVideo ? "loadedmetadata" : "load", done, { once: true });
     photo.addEventListener("error", done, { once: true });
   } else done();
   window.addEventListener("load", done, { once: true });
   // Safety: never let the preloader trap the page
   setTimeout(done, 4000);
+}
+
+/* ----- Hero video loop: plays only when motion is allowed, pauses off-screen, user can stop it ----- */
+function buildHeroVideo() {
+  const video = document.querySelector(".hero__video");
+  const btn = document.querySelector(".hero__vidtoggle");
+  if (!video) return;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const saveData = !!(navigator.connection && navigator.connection.saveData);
+  let wanted = !reduce.matches && !saveData;
+  let visible = true;
+  const sync = () => {
+    if (wanted && visible) {
+      const p = video.play();
+      if (p && p.catch) p.catch(() => {});
+    } else video.pause();
+    if (btn) btn.textContent = wanted ? "Pause motion" : "Play motion";
+  };
+  if (btn) btn.addEventListener("click", () => { wanted = !wanted; sync(); });
+  if (reduce.addEventListener) reduce.addEventListener("change", (e) => { if (e.matches) { wanted = false; sync(); } });
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }).observe(video);
+  }
+  sync();
 }

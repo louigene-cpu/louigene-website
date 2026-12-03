@@ -175,6 +175,32 @@
     return () => { if (observer) observer.disconnect(); clearTimeout(timer); ctx.revert(); };
   }
 
+  /* ----- Hero scroll expansion: pin the hero, grow the frame to fill it (transform only).
+     The frame scales non-uniformly; the video counter-scales so the picture never stretches. ----- */
+  function buildHeroExpand() {
+    const hero = document.querySelector(".hero");
+    const frame = hero && hero.querySelector(".hero__frame");
+    const video = frame && frame.querySelector(".hero__video");
+    if (!frame || !video) return () => {};
+    const shade = frame.querySelector(".hero__shade");
+    const fades = hero.querySelectorAll(".hero__meta, .hero__tag, .hero__cta, .hero__nowplaying");
+    const sx = () => hero.clientWidth / frame.offsetWidth;
+    const sy = () => hero.clientHeight / frame.offsetHeight;
+    const m = () => Math.max(sx(), sy());
+
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({
+        defaults: { ease: "power2.inOut", duration: 1 },
+        scrollTrigger: { trigger: hero, start: "top top", end: "+=90%", scrub: 0.6, pin: true, anticipatePin: 1, invalidateOnRefresh: true },
+      });
+      tl.to(frame, { x: () => -frame.offsetLeft, y: () => -frame.offsetTop, scaleX: sx, scaleY: sy }, 0)
+        .to(video, { scaleX: () => m() / sx(), scaleY: () => m() / sy() }, 0)
+        .fromTo(fades, { opacity: 1, y: 0 }, { opacity: 0, y: -24, duration: 0.45, ease: "power1.in", immediateRender: false }, 0);
+      if (shade) tl.to(shade, { opacity: 0.4, ease: "none" }, 0);
+    });
+    return () => ctx.revert();
+  }
+
   /* ----- Physical hover layer: fine pointers with motion allowed ----- */
   const FINE_POINTER = "(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)";
 
@@ -336,8 +362,10 @@
   const mm = gsap.matchMedia();
   mm.add(FINE_POINTER, () => buildPointer());
   mm.add(MOTION_OK, () => {
+    const teardownExpand = buildHeroExpand(); // pin first so later triggers measure the added scroll space
     buildDepth();
-    const teardownHero = buildHeroIntro();
+    const teardownHero0 = buildHeroIntro();
+    const teardownHero = () => { teardownHero0(); teardownExpand(); };
     if (typeof window.Lenis === "undefined") return () => { teardownHero(); teardownDepth(); };
 
     const lenis = new Lenis({ lerp: 0.075, smoothWheel: true });
