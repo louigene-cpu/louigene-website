@@ -184,7 +184,7 @@ function buildGallery() {
 
   function open(i) {
     idx = (i + imgs.length) % imgs.length;
-    lbImg.src = imgs[idx].src;
+    lbImg.src = imgs[idx].dataset.full || imgs[idx].currentSrc || imgs[idx].src;
     lb.classList.add("is-open");
     lb.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
