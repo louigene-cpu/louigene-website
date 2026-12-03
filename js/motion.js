@@ -61,10 +61,7 @@
     });
   });
 
-  /* ----- Develop reveal: a photo opens on a diagonal while a warm light leak sweeps across it,
-     like film catching sun. Only clip-path, transform and opacity are animated. ----- */
-  const OPEN_FROM = "polygon(0% 100%, 0% 100%, 0% 100%, 0% 100%)";
-  const OPEN_TO = "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)";
+  /* ----- Light leak: a warm wash of sun used by the hero entrance ----- */
   function makeLeak(box) {
     const leak = document.createElement("span");
     leak.className = "light-leak";
@@ -72,17 +69,80 @@
     box.appendChild(leak);
     return leak;
   }
-  function developReveal(box) {
-    const leak = makeLeak(box);
-    gsap.set(box, { clipPath: OPEN_FROM });
-    gsap.set(leak, { xPercent: -110, opacity: 0 });
-    const tl = gsap.timeline({ paused: true, onComplete: () => { leak.remove(); gsap.set(box, { clearProps: "clipPath" }); } });
-    tl.to(box, { clipPath: OPEN_TO, duration: 1.6, ease: "expo.inOut" }, 0)
-      .to(leak, { opacity: 0.85, duration: 0.5, ease: "power1.out" }, 0.35)
-      .to(leak, { xPercent: 110, duration: 1.9, ease: "power2.inOut" }, 0.35)
-      .to(leak, { opacity: 0, duration: 0.7, ease: "power1.in" }, 1.55);
-    ScrollTrigger.create({ trigger: box, start: "top 88%", once: true, onEnter: () => tl.play() });
-    return leak;
+  /* ----- Capsule reveal (after 2xa.studio's opening): rows of rounded pills pop in as thin slivers,
+     stretch sideways and merge in a left-to-right wave. Each pill flashes ivory, then turns into a
+     window onto the photo until the whole frame is open. Drawn on a canvas overlay that is removed after. ----- */
+  function capsuleReveal(box) {
+    const canvas = document.createElement("canvas");
+    canvas.className = "capsule-veil";
+    canvas.setAttribute("aria-hidden", "true");
+    box.appendChild(canvas);
+    const ctx2 = canvas.getContext("2d");
+    const css = getComputedStyle(box);
+    const bg = css.getPropertyValue("--bg").trim() || "#0A0A0B";
+    const ink = "rgba(233, 229, 222, 1)";
+    let pills = [], W = 0, H = 0, dpr = 1;
+
+    function layout() {
+      W = box.clientWidth || 1; H = box.clientHeight || 1;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+      const cols = W < 420 ? 4 : 6;
+      const cellW = W / cols, rowH = Math.max(16, cellW * 0.4);
+      const rows = Math.ceil(H / rowH);
+      pills = [];
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+        pills.push({
+          cx: (c + 0.5) * cellW + (Math.random() - 0.5) * cellW * 0.12,
+          cy: (r + 0.5) * rowH,
+          cellW, rowH,
+          delay: (c / cols) * 0.42 + (r / rows) * 0.12 + Math.random() * 0.38, // left-to-right wave, scattered row by row
+        });
+      }
+    }
+    function pill(x, y, w, h) {
+      const rr = Math.min(h, w) / 2;
+      ctx2.beginPath();
+      ctx2.roundRect ? ctx2.roundRect(x - w / 2, y - h / 2, w, h, rr) : ctx2.ellipse(x, y, w / 2, h / 2, 0, 0, Math.PI * 2);
+      ctx2.fill();
+    }
+    const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+    function draw(t) {
+      ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx2.globalCompositeOperation = "source-over";
+      ctx2.globalAlpha = 1;
+      ctx2.fillStyle = bg;
+      ctx2.fillRect(0, 0, W, H);
+      const shapes = pills.map((p) => {
+        const q = Math.max(0, Math.min(1, (t - p.delay) / 0.75));
+        if (!q) return null;
+        // 1) a dot pops in  2) it stretches into a capsule with gaps around it  3) capsules swell and merge
+        const dot = easeOut(Math.min(1, q / 0.15));
+        const grow = easeOut(Math.max(0, Math.min(1, (q - 0.1) / 0.5)));
+        const merge = easeOut(Math.max(0, (q - 0.6) / 0.4));
+        const h = p.rowH * (0.58 * dot + 0.8 * merge);
+        const w = Math.max(h * 0.55, p.cellW * (0.8 * grow + 0.6 * merge));
+        return { x: p.cx, y: p.cy, w, h, a: 1 - Math.max(0, Math.min(1, (q - 0.5) / 0.45)) };
+      }).filter(Boolean);
+      // Cut the windows, then lay the ivory flash on top of each one
+      ctx2.globalCompositeOperation = "destination-out";
+      shapes.forEach((s) => pill(s.x, s.y, s.w, s.h));
+      ctx2.globalCompositeOperation = "source-over";
+      ctx2.fillStyle = ink;
+      shapes.forEach((s) => { if (s.a > 0) { ctx2.globalAlpha = s.a; pill(s.x, s.y, s.w, s.h); } });
+      ctx2.globalAlpha = 1;
+    }
+    layout();
+    draw(0);
+    const state = { t: 0 };
+    const run = () => {
+      layout();
+      gsap.timeline({ onComplete: () => canvas.remove() })
+        .to(state, { t: 1.5, duration: 1.7, ease: "none", onUpdate: () => draw(state.t) })
+        .to(canvas, { opacity: 0, duration: 0.25, ease: "power1.out" }, 1.5);
+    };
+    ScrollTrigger.create({ trigger: box, start: "top 88%", once: true, onEnter: run });
+    return canvas;
   }
 
   /* ----- Kinetic type strip: duplicate the group so xPercent -50 loops seamlessly ----- */
@@ -152,7 +212,7 @@
         scrollTrigger: { trigger: quote, start: "top 80%", once: true },
       });
       gsap.utils.toArray(".bio__photo, .gallery__item").forEach((box) => {
-        veils.push(developReveal(box));
+        veils.push(capsuleReveal(box));
       });
       // Children are read when the block enters: #bio-links is filled by main.js after this file runs
       gsap.utils.toArray(".bio__body, .bio__links").forEach((block) => {
