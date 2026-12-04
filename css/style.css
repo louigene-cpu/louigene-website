@@ -1693,3 +1693,20 @@ body { counter-reset: sec; }
 
 /* Hero entrance: shutter slats overlay (drawn by js/motion.js, removed when done) */
 .hero__slats { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+/* Thin slits left by the shutter-slat entrance: one 2px line through the middle of each of the
+   9 slats (keep the thickness in sync with SLIT in js/motion.js). Static, so every visitor sees it. */
+.hero__slits {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(100% / 18 - 1px),
+    #0A0A0B calc(100% / 18 - 1px),
+    #0A0A0B calc(100% / 18 + 1px),
+    transparent calc(100% / 18 + 1px),
+    transparent calc(100% / 9)
+  );
+}

@@ -223,7 +223,7 @@
   }
 
   /* ----- Hero entrance (shutter slats): nine horizontal slats open one after another from top to
-     bottom, like blinds tilting open, while the video settles from a slow zoom; then the wordmark
+     bottom, like blinds tilting open, each closing down to a thin slit that stays (.hero__slits), while the video settles from a slow zoom; then the wordmark
      lines rise. Slats are drawn on a canvas overlay that is removed when done. Plays once the
      preloader lifts. ----- */
   function buildHeroIntro() {
@@ -235,7 +235,7 @@
     const fades = hero.querySelectorAll(".hero__cta, .hero__nowplaying, .hero__vidtoggle");
     let observer = null, timer = 0, canvas = null;
 
-    const SLATS = 9, TOTAL = 1.6, SLAT_DUR = 0.7;
+    const SLATS = 9, TOTAL = 1.6, SLAT_DUR = 0.7, SLIT = 2; // SLIT matches .hero__slits in style.css
     const easeOut = (t) => 1 - Math.pow(1 - t, 4);
     let W = 1, H = 1, dpr = 1, c2 = null;
     function size() {
@@ -251,8 +251,8 @@
       const sh = H / SLATS, stagger = (TOTAL - SLAT_DUR) / (SLATS - 1);
       for (let i = 0; i < SLATS; i++) {
         const q = easeOut(Math.max(0, Math.min(1, (t - i * stagger) / SLAT_DUR)));
-        const h = sh * (1 - q);
-        if (h > 0.25) c2.fillRect(0, i * sh + (sh - h) / 2, W, h + 0.5);
+        const h = SLIT + (sh - SLIT) * (1 - q); // each slat closes down to the thin slit that stays
+        c2.fillRect(0, i * sh + (sh - h) / 2, W, h);
       }
     }
 
@@ -477,7 +477,7 @@
     while (walk.nextNode()) out.push(walk.currentNode);
     return out;
   }
-  function scramble(el, duration) {
+  function scramble(el, duration, soft) {
     let st = scrambleState.get(el);
     if (!st) {
       st = { nodes: textNodesOf(el).map((n) => [n, n.nodeValue]), raf: 0 };
@@ -487,7 +487,7 @@
     }
     cancelAnimationFrame(st.raf);
     const total = st.nodes.reduce((a, [, t]) => a + t.length, 0) || 1;
-    const ms = duration || Math.min(900, 320 + total * 14);
+    const ms = duration || (soft ? Math.min(420, 220 + total * 6) : Math.min(900, 320 + total * 14));
     // Hold the box while glyphs change width so neighbours don't jitter
     const w = el.getBoundingClientRect().width;
     if (getComputedStyle(el).display === "inline") el.classList.add("is-scrambling");
@@ -500,7 +500,8 @@
         let out = "";
         for (const ch of orig) {
           const settle = (i++ / total) * 0.75 + 0.25; // each letter locks in after its turn
-          if (p >= settle || !/[A-Za-z0-9À-ž]/.test(ch)) out += ch;
+          // Soft mode (buttons, links): only the few letters just ahead of the settling edge flicker
+          if (p >= settle || !/[A-Za-z0-9À-ž]/.test(ch) || (soft && settle - p > 0.18)) out += ch;
           else {
             const set = ch === ch.toLowerCase() && ch !== ch.toUpperCase() ? GLYPHS_LO : GLYPHS_UP;
             out += set[(Math.random() * set.length) | 0];
@@ -519,11 +520,14 @@
   }
   function buildScramble() {
     const offs = [];
-    const HOVER = ".nav__links a, .nav__status, .btn, .eyebrow, .footer a, .bio__links a, .release__meta, .social, .platform-btn, .hero__vidtoggle, .hero__nowplaying a, summary";
+    // Interactive items get the soft, shorter flicker; labels and meta text keep the full one
+    const SOFT = ".nav__links a, .btn, .footer a, .bio__links a, .social, .platform-btn, .hero__vidtoggle, .hero__nowplaying a, summary";
+    const HOVER = SOFT + ", .nav__status, .eyebrow, .release__meta";
     const REVEAL = ".eyebrow, .section__sub, .release__meta, .bio__signature, .footer__copy, .player__label";
     if (window.matchMedia("(hover: hover)").matches) {
       document.querySelectorAll(HOVER).forEach((el) => {
-        const fn = () => scramble(el);
+        const soft = el.matches(SOFT);
+        const fn = () => scramble(el, 0, soft);
         el.addEventListener("mouseenter", fn, { passive: true });
         offs.push(() => el.removeEventListener("mouseenter", fn));
       });
