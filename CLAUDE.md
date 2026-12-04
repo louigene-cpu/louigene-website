@@ -60,7 +60,7 @@ Brand constants:
 |---|---|---|---|
 | — | Global chrome | `.skip-link`, `#scroll-progress`, `#preloader` | Skip link, top progress bar, logo preloader |
 | 1 | Nav | `header.nav#top` | Fixed bar, `mix-blend-mode: difference`: wordmark, location/status, Work / About / Listen |
-| 2 | Hero | `section.hero#main` | 100svh full-bleed video loop (`assets/video/hero-loop-hd.{webm,mp4}` 1440px on desktop, `hero-loop.{webm,mp4}` 720px on phones, poster `hero-poster.jpg`; face cropped below the eyes), wordmark across cols 1–8, tagline, CTAs, "New:" line, Pause motion button. Shutter-slat entrance (leaves 2px slits, `.hero__slits`) and scroll parallax in `js/motion.js`; playback in `buildHeroVideo()` |
+| 2 | Hero | `section.hero#main` | 100svh full-bleed video loop (`assets/video/hero-loop-wide.{webm,mp4}` 2048×1152 native-4K crop on desktops 4:3 or wider, `hero-loop-hd.{webm,mp4}` 1440×1620 on narrower desktops, `hero-loop.{webm,mp4}` 720px on phones, poster `hero-poster.jpg`; face cropped below the eyes), wordmark across cols 1–8, tagline, CTAs, "New:" line, Pause motion button. Shutter-slat entrance (leaves 2px slits, `.hero__slits`) and scroll parallax in `js/motion.js`; playback in `buildHeroVideo()` |
 | 3 | Music | `section#music` | Apple Music / Spotify switch, one shared player (`#player`), Selected Releases Index (`ol#releases`: hairline rows, floating cover on hover) |
 | 4 | About | `section.section--about#about` | Emerald band. Asymmetric bio: pull-quote cols 1–7 + photo, body copy and `#bio-links` (from `CONFIG`) in cols 9–12 |
 | 5 | Kinetic strip | `section.marquee` | Endless type loop (louigene. / titles / R&B / neo-soul); speed and direction follow scroll velocity (decorative, `aria-hidden`) |
