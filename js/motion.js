@@ -61,14 +61,6 @@
     });
   });
 
-  /* ----- Light leak: a warm wash of sun used by the hero entrance ----- */
-  function makeLeak(box) {
-    const leak = document.createElement("span");
-    leak.className = "light-leak";
-    leak.setAttribute("aria-hidden", "true");
-    box.appendChild(leak);
-    return leak;
-  }
   /* ----- Cursor scan (after 2xa.studio's typing cursor): a solid gold block steps across the photo
      row by row like text being typed, leaving the photo behind it. Rows overlap so it stays quick.
      Drawn on a canvas overlay that is removed when done. ----- */
@@ -231,7 +223,7 @@
   }
 
   /* ----- Hero entrance: the video opens from a thin cinematic letterbox to full bleed while it
-     settles from a slow zoom, a warm light leak drifts across, then the wordmark lines rise.
+     settles from a slow zoom, then the wordmark lines rise.
      Plays once the preloader lifts. ----- */
   function buildHeroIntro() {
     const hero = document.querySelector(".hero");
@@ -240,7 +232,7 @@
     const frame = hero.querySelector(".hero__frame");
     const frameInner = hero.querySelector(".hero__frame-inner");
     const fades = hero.querySelectorAll(".hero__cta, .hero__nowplaying, .hero__vidtoggle");
-    let observer = null, timer = 0, leak = null;
+    let observer = null, timer = 0;
 
     const ctx = gsap.context(() => {
       // Hidden states are set here (not in CSS), so reduced-motion and no-JS visitors see everything
@@ -248,16 +240,9 @@
       gsap.set(fades, { opacity: 0, y: 16 });
       const tl = gsap.timeline({ paused: true, defaults: { ease: "expo.out" } });
       if (frame) {
-        leak = makeLeak(frame);
-        leak.classList.add("light-leak--hero");
         gsap.set(frame, { clipPath: "inset(44% 10% 44% 10%)" });
-        gsap.set(leak, { xPercent: -110, opacity: 0 });
         tl.to(frame, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.9, ease: "expo.inOut" }, 0)
-          .to(leak, { opacity: 0.7, duration: 0.6, ease: "power1.out" }, 0.6)
-          .to(leak, { xPercent: 110, duration: 2.4, ease: "power2.inOut" }, 0.6)
-          .to(leak, { opacity: 0, duration: 0.8, ease: "power1.in" }, 2.2)
-          .add(() => gsap.set(frame, { clearProps: "clipPath" }), 1.95)
-          .add(() => { if (leak) { leak.remove(); leak = null; } }, 3.05);
+          .add(() => gsap.set(frame, { clearProps: "clipPath" }), 1.95);
       }
       if (frameInner) {
         gsap.set(frameInner, { scale: 1.22 });
@@ -274,7 +259,7 @@
         timer = setTimeout(play, 4500); // never leave the hero hidden if the video is slow
       }
     });
-    return () => { if (observer) observer.disconnect(); clearTimeout(timer); ctx.revert(); if (leak) leak.remove(); };
+    return () => { if (observer) observer.disconnect(); clearTimeout(timer); ctx.revert(); };
   }
 
   /* ----- Hero on scroll: the video drifts slower than the page and dims as the next section arrives ----- */

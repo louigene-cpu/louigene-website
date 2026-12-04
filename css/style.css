@@ -1573,7 +1573,7 @@ body { counter-reset: sec; }
 
 /* ==========================================================
    FULL-BLEED HERO VIDEO (option B, locomotive-style opening)
-   Video fills the hero from first paint; it opens from a letterbox with a light leak (js/motion.js)
+   Video fills the hero from first paint; it opens from a letterbox (js/motion.js)
    ========================================================== */
 .hero__frame,
 .hero__frame-inner { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; }
@@ -1635,23 +1635,6 @@ body { counter-reset: sec; }
 .footer__mark .split-word { padding-bottom: 0.14em; margin-bottom: -0.14em; }
 .footer__mark-dot { color: var(--gold); }
 
-/* ============================================================
-   LIGHT LEAK (entrance for the hero and photos)
-   A warm wash of sun that drifts across as a frame opens.
-   ============================================================ */
-.light-leak {
-  position: absolute;
-  inset: -10% -30%;
-  z-index: 3;
-  pointer-events: none;
-  mix-blend-mode: screen;
-  background:
-    radial-gradient(40% 60% at 35% 45%, rgba(255, 196, 120, 0.85), transparent 70%),
-    radial-gradient(30% 50% at 60% 60%, rgba(214, 102, 64, 0.55), transparent 70%),
-    linear-gradient(100deg, transparent 20%, rgba(255, 220, 160, 0.35) 45%, transparent 70%);
-  will-change: transform, opacity;
-}
-.light-leak--hero { z-index: 2; }
 
 /* ============================================================
    COLOR BANDS
