@@ -1573,7 +1573,7 @@ body { counter-reset: sec; }
 
 /* ==========================================================
    FULL-BLEED HERO VIDEO (option B, locomotive-style opening)
-   Video fills the hero from first paint; it opens from a letterbox (js/motion.js)
+   Video fills the hero from first paint; shutter slats open over it (js/motion.js)
    ========================================================== */
 .hero__frame,
 .hero__frame-inner { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; }
@@ -1690,3 +1690,6 @@ body { counter-reset: sec; }
 
 /* Cursor-scan overlay for photos (drawn by js/motion.js, removed when done) */
 .cursor-veil { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
+
+/* Hero entrance: shutter slats overlay (drawn by js/motion.js, removed when done) */
+.hero__slats { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }

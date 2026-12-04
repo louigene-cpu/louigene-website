@@ -222,9 +222,10 @@
     teardownDepth = () => { t(); ctx.revert(); veils.forEach((v) => v.remove()); };
   }
 
-  /* ----- Hero entrance: the video opens from a thin cinematic letterbox to full bleed while it
-     settles from a slow zoom, then the wordmark lines rise.
-     Plays once the preloader lifts. ----- */
+  /* ----- Hero entrance (shutter slats): nine horizontal slats open one after another from top to
+     bottom, like blinds tilting open, while the video settles from a slow zoom; then the wordmark
+     lines rise. Slats are drawn on a canvas overlay that is removed when done. Plays once the
+     preloader lifts. ----- */
   function buildHeroIntro() {
     const hero = document.querySelector(".hero");
     if (!hero) return () => {};
@@ -232,7 +233,28 @@
     const frame = hero.querySelector(".hero__frame");
     const frameInner = hero.querySelector(".hero__frame-inner");
     const fades = hero.querySelectorAll(".hero__cta, .hero__nowplaying, .hero__vidtoggle");
-    let observer = null, timer = 0;
+    let observer = null, timer = 0, canvas = null;
+
+    const SLATS = 9, TOTAL = 1.6, SLAT_DUR = 0.7;
+    const easeOut = (t) => 1 - Math.pow(1 - t, 4);
+    let W = 1, H = 1, dpr = 1, c2 = null;
+    function size() {
+      W = frame.clientWidth || 1; H = frame.clientHeight || 1;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    }
+    function draw(t) {
+      if (!c2) return;
+      c2.setTransform(dpr, 0, 0, dpr, 0, 0);
+      c2.clearRect(0, 0, W, H);
+      c2.fillStyle = "#0A0A0B";
+      const sh = H / SLATS, stagger = (TOTAL - SLAT_DUR) / (SLATS - 1);
+      for (let i = 0; i < SLATS; i++) {
+        const q = easeOut(Math.max(0, Math.min(1, (t - i * stagger) / SLAT_DUR)));
+        const h = sh * (1 - q);
+        if (h > 0.25) c2.fillRect(0, i * sh + (sh - h) / 2, W, h + 0.5);
+      }
+    }
 
     const ctx = gsap.context(() => {
       // Hidden states are set here (not in CSS), so reduced-motion and no-JS visitors see everything
@@ -240,13 +262,21 @@
       gsap.set(fades, { opacity: 0, y: 16 });
       const tl = gsap.timeline({ paused: true, defaults: { ease: "expo.out" } });
       if (frame) {
-        gsap.set(frame, { clipPath: "inset(44% 10% 44% 10%)" });
-        tl.to(frame, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.9, ease: "expo.inOut" }, 0)
-          .add(() => gsap.set(frame, { clearProps: "clipPath" }), 1.95);
+        canvas = document.createElement("canvas");
+        canvas.className = "hero__slats";
+        canvas.setAttribute("aria-hidden", "true");
+        frame.appendChild(canvas);
+        c2 = canvas.getContext("2d");
+        size();
+        draw(0);
+        const state = { t: 0 };
+        tl.add(() => { size(); draw(0); }, 0)
+          .to(state, { t: TOTAL + 0.02, duration: TOTAL + 0.02, ease: "none", onUpdate: () => draw(state.t) }, 0)
+          .add(() => { if (canvas) { canvas.remove(); canvas = null; c2 = null; } }, TOTAL + 0.05);
       }
       if (frameInner) {
-        gsap.set(frameInner, { scale: 1.22 });
-        tl.to(frameInner, { scale: 1, duration: 3, ease: "expo.out" }, 0.2);
+        gsap.set(frameInner, { scale: 1.1 });
+        tl.to(frameInner, { scale: 1, duration: 2.8, ease: "expo.out" }, 0);
       }
       tl.to(lines, { yPercent: 0, duration: 1.3, stagger: 0.09 }, 1.2);
       tl.to(fades, { opacity: 1, y: 0, duration: 1, stagger: 0.1 }, 1.6);
@@ -259,7 +289,7 @@
         timer = setTimeout(play, 4500); // never leave the hero hidden if the video is slow
       }
     });
-    return () => { if (observer) observer.disconnect(); clearTimeout(timer); ctx.revert(); };
+    return () => { if (observer) observer.disconnect(); clearTimeout(timer); ctx.revert(); if (canvas) canvas.remove(); };
   }
 
   /* ----- Hero on scroll: the video drifts slower than the page and dims as the next section arrives ----- */
