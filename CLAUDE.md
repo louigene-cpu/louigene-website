@@ -64,7 +64,7 @@ Brand constants:
 | 3 | Music | `section#music` | Apple Music / Spotify switch, one shared player (`#player`), Selected Releases Index (`ol#releases`: hairline rows, floating cover on hover) |
 | 4 | About | `section.section--about#about` | Emerald band. Asymmetric bio: pull-quote cols 1–7 + photo, body copy and `#bio-links` (from `CONFIG`) in cols 9–12 |
 | 5 | Kinetic strip | `section.marquee` | Endless type loop (louigene. / titles / R&B / neo-soul); speed and direction follow scroll velocity (decorative, `aria-hidden`) |
-| 6 | Gallery | `section.section--gallery#gallery` | 18 photos (responsive AVIF/WebP/JPEG in `assets/gallery/<name>-{sm,lg}`) plus lightbox; photos open with the capsule reveal (`capsuleReveal()` in `js/motion.js`) |
+| 6 | Gallery | `section.section--gallery#gallery` | 18 photos (responsive AVIF/WebP/JPEG in `assets/gallery/<name>-{sm,lg}`) plus lightbox; photos open with the gold cursor scan (`cursorReveal()` in `js/motion.js`) |
 | 7 | FAQ | `section.section--faq#faq` | Expandable `<details>` Q&A |
 | 8 | Signup | `section.signup-band#signup` | Netlify Form `fanlist` (AJAX, honeypot) |
 | 9 | Connect | `section.section--connect#connect` | 6 social cards from `CONFIG`, plus QR code |

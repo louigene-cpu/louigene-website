@@ -1705,5 +1705,5 @@ body { counter-reset: sec; }
 /* Digitized text: the box is held at its resting width while glyphs flicker */
 .is-scrambling { display: inline-block; white-space: nowrap; }
 
-/* Capsule reveal overlay for photos (drawn by js/motion.js, removed when done) */
-.capsule-veil { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
+/* Cursor-scan overlay for photos (drawn by js/motion.js, removed when done) */
+.cursor-veil { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
