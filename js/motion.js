@@ -468,6 +468,8 @@
      original string, and nothing is hidden before it plays. ----- */
   const GLYPHS_UP = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&/<>_+=*";
   const GLYPHS_LO = "abcdefghijklmnopqrstuvwxyz0123456789#%&/<>_+=*";
+  const LETTERS_UP = "ABCDEGHKNOPRSTUVXYZ"; // mid-width letters: no I/J/L/M/W extremes
+  const LETTERS_LO = "abcdeghknopqrsuvxyz";
   const scrambleState = new WeakMap(); // element -> { nodes: [[textNode, original]], raf }
   function textNodesOf(el) {
     const out = [];
@@ -488,10 +490,38 @@
     cancelAnimationFrame(st.raf);
     const total = st.nodes.reduce((a, [, t]) => a + t.length, 0) || 1;
     const ms = duration || (soft ? Math.min(420, 220 + total * 6) : Math.min(900, 320 + total * 14));
-    // Hold the box while glyphs change width so neighbours don't jitter
-    const w = el.getBoundingClientRect().width;
-    if (getComputedStyle(el).display === "inline") el.classList.add("is-scrambling");
-    el.style.width = w + "px";
+    // Hold the box at its resting size while glyphs change width, so the text can never wrap onto
+    // an extra line and push the layout around (the "Play latest single" jump). Measured once per run,
+    // before any glyph changes; a re-hover mid-run keeps the already-locked size.
+    if (!st.locked) {
+      const r = el.getBoundingClientRect();
+      const inline = getComputedStyle(el).display === "inline";
+      // Count the real rendered text lines (distinct line tops), so wrapped text is never squeezed
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const tops = new Set([...range.getClientRects()].filter((q) => q.width > 0).map((q) => Math.round(q.top)));
+      range.detach && range.detach();
+      st.locked = true;
+      st.singleLine = tops.size <= 1;
+      st.inline = inline;
+      el.classList.add("is-scrambling");
+      if (inline) {
+        // Inline links stay inline (a box would change the line height); they only refuse to wrap
+        // and use mid-width letters, so the sentence around them can't jump
+        el.classList.add("is-scrambling--nowrap");
+      } else {
+        el.style.width = r.width + "px";
+        // Fix the height both ways. A box with block children only gets max-height: a fixed height
+        // would stop their margins collapsing and nudge it (the 1.4px "Singer · Songwriter" shift)
+        const hasBlockKids = [...el.children].some((k) => !/^inline/.test(getComputedStyle(k).display));
+        if (hasBlockKids) el.style.maxHeight = r.height + "px";
+        else el.style.height = r.height + "px";
+        if (st.singleLine) el.classList.add("is-scrambling--nowrap");
+        // Clip stray glyph overflow only on block/flex boxes: on an inline-block, overflow:hidden moves
+        // the text baseline and makes the surrounding line taller
+        if (soft && !/inline-block|inline-flex/.test(getComputedStyle(el).display)) el.classList.add("is-scrambling--clip");
+      }
+    }
     const t0 = performance.now();
     const frame = (now) => {
       const p = Math.min(1, (now - t0) / ms);
@@ -503,7 +533,9 @@
           // Soft mode (buttons, links): only the few letters just ahead of the settling edge flicker
           if (p >= settle || !/[A-Za-z0-9À-ž]/.test(ch) || (soft && settle - p > 0.18)) out += ch;
           else {
-            const set = ch === ch.toLowerCase() && ch !== ch.toUpperCase() ? GLYPHS_LO : GLYPHS_UP;
+            const lower = ch === ch.toLowerCase() && ch !== ch.toUpperCase();
+            // Soft mode uses letters only (no wide symbols), so the word keeps nearly the same width
+            const set = soft || st.inline ? (lower ? LETTERS_LO : LETTERS_UP) : (lower ? GLYPHS_LO : GLYPHS_UP);
             out += set[(Math.random() * set.length) | 0];
           }
         }
@@ -512,8 +544,11 @@
       if (p < 1) st.raf = requestAnimationFrame(frame);
       else {
         st.nodes.forEach(([node, orig]) => (node.nodeValue = orig));
-        el.classList.remove("is-scrambling");
+        el.classList.remove("is-scrambling", "is-scrambling--nowrap", "is-scrambling--clip");
         el.style.width = "";
+        el.style.maxHeight = "";
+        el.style.height = "";
+        st.locked = false;
       }
     };
     st.raf = requestAnimationFrame(frame);

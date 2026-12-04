@@ -1686,7 +1686,8 @@ body { counter-reset: sec; }
 :root[data-theme="light"] details[open] > summary { color: var(--clay); }
 
 /* Digitized text: the box is held at its resting width while glyphs flicker */
-.is-scrambling { display: inline-block; white-space: nowrap; }
+.is-scrambling--nowrap { white-space: nowrap; }
+.is-scrambling--clip { overflow: hidden; }
 
 /* Cursor-scan overlay for photos (drawn by js/motion.js, removed when done) */
 .cursor-veil { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
