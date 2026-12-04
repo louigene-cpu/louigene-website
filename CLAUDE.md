@@ -1,7 +1,7 @@
 # louigene. — Project Rules
 
 Official artist site for **louigene.** (Paul Louigene, singer-songwriter, Lexington KY).
-Live at https://louigene.netlify.app — deployed by Netlify on every push to `main`
+Live at https://bylouigene.com (old https://louigene.netlify.app 301-redirects there; canonical URL is `CONFIG.siteUrl`) — deployed by Netlify on every push to `main`
 of github.com/louigene-cpu/louigene-website (`publish = "."`, no build command).
 
 ## 1. Architecture (strict)

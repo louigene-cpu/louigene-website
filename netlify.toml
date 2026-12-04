@@ -29,6 +29,13 @@
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
 
+# Old Netlify address -> custom domain (keeps links and search results pointing at one site)
+[[redirects]]
+  from = "https://louigene.netlify.app/*"
+  to = "https://bylouigene.com/:splat"
+  status = 301
+  force = true
+
 # Keep project notes private: return the 404 page instead of serving these files
 [[redirects]]
   from = "/CLAUDE.md"

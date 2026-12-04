@@ -7,6 +7,9 @@
    ============================================================ */
 
 const CONFIG = {
+  // --- Site ---
+  siteUrl: "https://bylouigene.com/", // canonical address (QR code points here)
+
   // --- Streaming ---
   appleMusic: "https://music.apple.com/us/artist/louigene/1773989164",
   spotifyArtist: "https://open.spotify.com/artist/3E8BM0SlLwXmY3JNFhoUsU",
@@ -89,7 +92,7 @@ function buildSpotify() {
 function buildQR() {
   const el = document.getElementById("qrcode");
   if (!el || typeof QRCode === "undefined") return;
-  const url = window.location.origin + window.location.pathname.replace(/index\.html$/, "");
+  const url = CONFIG.siteUrl;
   const qr = new QRCode(el, {
     text: url,
     width: 190,
