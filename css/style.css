@@ -1579,7 +1579,7 @@ body { counter-reset: sec; }
 .hero__frame-inner { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; }
 .hero__frame { z-index: 0; background: #0A0A0B; overflow: hidden; grid-column: auto; grid-row: auto; align-self: auto; }
 .hero__frame-inner { will-change: transform; }
-.hero__frame .hero__video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0%; background: #0A0A0B; }
+.hero__frame .hero__video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; background: #0A0A0B; }
 /* Legibility: dark wash rising from the bottom, under the wordmark and copy */
 .hero__frame::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;
@@ -1600,7 +1600,6 @@ body { counter-reset: sec; }
 .hero__vidtoggle:hover { color: #F2F0EC; }
 @media (max-width: 780px) {
   .hero__frame { height: 100%; }
-  .hero__frame .hero__video { object-position: 62% 0%; }
   .hero__vidtoggle { bottom: auto; top: 4.4rem; }
 }
 .hero .btn--ghost { color: #F2F0EC; border-color: rgba(242,240,236,0.4); }
