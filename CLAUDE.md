@@ -50,6 +50,7 @@ Brand constants:
   - Add a row at the top of `#releases` (`li.release`) with `data-apple` (album path), `data-spotify` (track ID), `data-title`, `data-cover`, plus its number, title, and genre/year meta. Renumber the rows below it.
   - Save the cover art to `assets/covers/<slug>-{300,600}.{avif,webp,jpg}`; point `data-cover` at the 600 WebP and copy a row's `<picture class="release__pic">` block. Never hotlink artwork.
   - Update the hero "New:" line.
+  - Update `LATEST` in `netlify/functions/submission-created.js` (the fan-list welcome email's featured song).
   - Add the title to the kinetic strip: the single `.marquee__group` in `index.html`. JS clones it for the seamless loop, so never add a second group by hand.
 - Never expose the owner's personal email on the site.
 - Commit email: `237675177+louigene-cpu@users.noreply.github.com`.
