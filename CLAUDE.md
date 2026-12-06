@@ -60,7 +60,7 @@ Brand constants:
 | Order | Section | Selector / ID | Purpose |
 |---|---|---|---|
 | — | Global chrome | `.skip-link`, `#scroll-progress`, `#preloader` | Skip link, top progress bar, logo preloader |
-| 1 | Nav | `header.nav#top` | Fixed bar, `mix-blend-mode: difference`: wordmark, location/status, Work / About / Listen |
+| 1 | Nav | `header.nav#top` | Fixed bar, `mix-blend-mode: difference`: wordmark, genre status, Gallery / About / Listen |
 | 2 | Hero | `section.hero#main` | 100svh full-bleed video loop: one pre-composited grid of 6 staggered copies (`assets/video/hero-grid.{webm,mp4}` 2560×1440 3×2 on landscape screens, `hero-grid-m.{webm,mp4}` 1080×1920 2×3 on portrait; poster `hero-poster.jpg`; face cropped below the eyes), wordmark across cols 1–8, tagline, CTAs, "New:" line, Pause motion button. Shutter-slat entrance (leaves 2px slits, `.hero__slits`) and scroll parallax in `js/motion.js`; playback in `buildHeroVideo()` |
 | 3 | Music | `section#music` | Apple Music / Spotify switch, one shared player (`#player`), Selected Releases Index (`ol#releases`: hairline rows, floating cover on hover) |
 | 4 | About | `section.section--about#about` | Emerald band. Asymmetric bio: pull-quote cols 1–7 + photo, body copy and `#bio-links` (from `CONFIG`) in cols 9–12 |
