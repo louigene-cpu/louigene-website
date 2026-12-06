@@ -89,7 +89,13 @@ exports.handler = async (event) => {
   const key = process.env.RESEND_API_KEY;
   if (!key) return done("skipped: RESEND_API_KEY not visible to functions (check its Scopes include Functions)");
 
-  const replyTo = process.env.REPLY_TO_EMAIL;
+  // Tolerate stray spaces, quotes or "mailto:"; if it's still not a valid address, send without it.
+  let replyTo = String(process.env.REPLY_TO_EMAIL || "").trim().replace(/^["']+|["']+$/g, "").replace(/^mailto:/i, "").trim();
+  const bare = (replyTo.match(/<([^>]+)>$/) || [, replyTo])[1].trim();
+  if (replyTo && !EMAIL_RE.test(bare)) {
+    console.log("[welcome] REPLY_TO_EMAIL is not a valid address; sending without reply-to");
+    replyTo = "";
+  }
   const body = {
     from: FROM,
     to: [to],
