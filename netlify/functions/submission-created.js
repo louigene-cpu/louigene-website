@@ -63,27 +63,31 @@ Lexington, KY &middot; <a href="${SITE}" style="color:#9A948A;">bylouigene.com</
 </table></td></tr></table></body></html>`;
 }
 
+// Every outcome is logged, so Netlify > Logs > Functions > submission-created shows exactly what happened.
+function done(msg) {
+  console.log(`[welcome] ${msg}`);
+  return { statusCode: 200, body: msg };
+}
+
 exports.handler = async (event) => {
   let payload;
   try {
-    payload = JSON.parse(event.body).payload;
+    payload = JSON.parse(event.body).payload || {};
   } catch {
-    return { statusCode: 400, body: "bad payload" };
+    return done("ignored: unreadable payload");
   }
 
-  // Only the fan list form, and skip anything that filled the honeypot.
-  if (payload.form_name !== "fanlist") return { statusCode: 200, body: "ignored: other form" };
   const data = payload.data || {};
-  if (data["bot-field"]) return { statusCode: 200, body: "ignored: bot" };
+  // Only the fan list form (skip only when a different form is clearly named), and skip honeypot hits.
+  const form = payload.form_name || data["form-name"] || "";
+  if (form && form !== "fanlist") return done(`ignored: form "${form}"`);
+  if (data["bot-field"]) return done("ignored: honeypot filled");
 
   const to = String(data.email || payload.email || "").trim();
-  if (!EMAIL_RE.test(to)) return { statusCode: 200, body: "ignored: no valid email" };
+  if (!EMAIL_RE.test(to)) return done(`ignored: no valid email (fields: ${Object.keys(data).join(", ") || "none"})`);
 
   const key = process.env.RESEND_API_KEY;
-  if (!key) {
-    console.error("RESEND_API_KEY is not set; welcome email skipped");
-    return { statusCode: 200, body: "skipped: no api key" };
-  }
+  if (!key) return done("skipped: RESEND_API_KEY not visible to functions (check its Scopes include Functions)");
 
   const replyTo = process.env.REPLY_TO_EMAIL;
   const body = {
@@ -95,17 +99,18 @@ exports.handler = async (event) => {
     ...(replyTo ? { reply_to: replyTo, headers: { "List-Unsubscribe": `<mailto:${replyTo}?subject=stop>` } } : {}),
   };
 
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
-
-  if (!res.ok) {
-    console.error("Resend error", res.status, await res.text());
-    return { statusCode: 200, body: "send failed" }; // never fail the signup itself
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const detail = await res.text();
+    // Never fail the signup itself, whatever Resend says.
+    return done(res.ok ? `sent ${detail}` : `resend error ${res.status}: ${detail}`);
+  } catch (err) {
+    return done(`network error: ${err.message}`);
   }
-  return { statusCode: 200, body: "sent" };
 };
 
 // Exposed for local preview/testing only.
